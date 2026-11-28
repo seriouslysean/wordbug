@@ -1,0 +1,54 @@
+{
+    "word": "melodrama",
+    "date": "20261128",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "melodrama",
+            "partOfSpeech": "noun",
+            "text": "a work (such as a movie or play) characterized by extravagant theatricality and by the predominance of plot and physical action over characterization",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/melodrama",
+            "examples": [
+                "an actor with a flair for melodrama",
+                "The trial turned into a melodrama."
+            ]
+        },
+        {
+            "id": "melodrama",
+            "partOfSpeech": "noun",
+            "text": "the genre of dramatic literature constituted by such works",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/melodrama",
+            "examples": [
+                "an actor with a flair for melodrama",
+                "The trial turned into a melodrama."
+            ]
+        },
+        {
+            "id": "melodrama",
+            "partOfSpeech": "noun",
+            "text": "something resembling a melodrama especially in having a sensational or theatrical quality",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/melodrama",
+            "examples": [
+                "an actor with a flair for melodrama",
+                "The trial turned into a melodrama."
+            ]
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "ˈme-lə-ˌdrä-mə",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/m/melodr01.mp3",
+        "etymology": "modification of French mélodrame, from Greek melos song + French drame drama, from Late Latin drama",
+        "related": [
+            "comedy",
+            "histrionic",
+            "melodramatic"
+        ]
+    }
+}
