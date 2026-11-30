@@ -1,0 +1,53 @@
+{
+    "word": "precocious",
+    "date": "20261129",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "precocious",
+            "partOfSpeech": "adjective",
+            "text": "exhibiting mature qualities at an unusually early age",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/precocious",
+            "examples": [
+                "… Einstein was a precocious child.",
+                "The wisdom out of the mouth of a precocious 3-year-old has, from then on, been the family's motto.",
+                "An estimated 6,000 children in the U.S. have precocious puberty, developing sexual characteristics years before they become adolescents.",
+                "Apricots, almonds, and other fruit trees are notoriously vulnerable to frost damage of buds or precocious flowers …"
+            ]
+        },
+        {
+            "id": "precocious",
+            "partOfSpeech": "adjective",
+            "text": "exceptionally early in development or occurrence",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/precocious",
+            "examples": [
+                "… Einstein was a precocious child.",
+                "The wisdom out of the mouth of a precocious 3-year-old has, from then on, been the family's motto.",
+                "An estimated 6,000 children in the U.S. have precocious puberty, developing sexual characteristics years before they become adolescents.",
+                "Apricots, almonds, and other fruit trees are notoriously vulnerable to frost damage of buds or precocious flowers …"
+            ]
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "pri-ˈkō-shəs",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/p/precoc02.mp3",
+        "etymology": "Latin praecoc-, praecox early ripening, precocious, from prae- + coquere to cook — more at cook",
+        "synonyms": [
+            "advanced",
+            "early"
+        ],
+        "antonyms": [
+            "retarded"
+        ],
+        "related": [
+            "intelligent",
+            "precociousness",
+            "precocity"
+        ]
+    }
+}
