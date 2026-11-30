@@ -1,0 +1,68 @@
+{
+    "word": "maternal",
+    "date": "20261130",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "maternal",
+            "partOfSpeech": "adjective",
+            "text": "of, relating to, belonging to, or characteristic of a mother: motherly",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/maternal",
+            "examples": [
+                "maternal love",
+                "maternal instincts",
+                "his maternal aunt",
+                "maternal genes"
+            ]
+        },
+        {
+            "id": "maternal",
+            "partOfSpeech": "adjective",
+            "text": "related through a mother",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/maternal",
+            "examples": [
+                "maternal love",
+                "maternal instincts",
+                "his maternal aunt",
+                "maternal genes"
+            ]
+        },
+        {
+            "id": "maternal",
+            "partOfSpeech": "adjective",
+            "text": "inherited or derived from the female parent",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/maternal",
+            "examples": [
+                "maternal love",
+                "maternal instincts",
+                "his maternal aunt",
+                "maternal genes"
+            ]
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "mə-ˈtər-nᵊl",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/m/matern01.mp3",
+        "etymology": "Middle English, from Middle French & Medieval Latin; Middle French maternel, from Medieval Latin maternalis, from Latin maternus, from mater mother — more at mother",
+        "synonyms": [
+            "maternalistic",
+            "motherlike",
+            "motherly"
+        ],
+        "antonyms": [
+            "paternal"
+        ],
+        "related": [
+            "matriarchal",
+            "motherliness",
+            "maternalism"
+        ]
+    }
+}
