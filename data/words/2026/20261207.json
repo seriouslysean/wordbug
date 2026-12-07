@@ -1,0 +1,93 @@
+{
+    "word": "mobility",
+    "date": "20261207",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "mobility",
+            "partOfSpeech": "noun",
+            "text": "the quality or state of being mobile or movable: ability or capacity to move",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/mobility",
+            "examples": [
+                "… its efforts were supported by the cavalry which … compensated for the infantry's lack of mobility.",
+                "… it becomes cost-effective and socially advantageous to provide urban mobility by means of metros: urban rail mass transit systems on exclusive rights-of-way.",
+                "… the physical challenges of vision loss, hearing loss, and reduced mobility.",
+                "When large doses of steroids restored mobility, they also created irritability, insatiable appetite, and facial hair …",
+                "A large body of academic research shows that inequality and lack of social mobility hurt not just those at the bottom; they hurt everyone.",
+                "The mythology of the American Dream has made it difficult to start a serious conversation about how to create more opportunity in our society, since many of us still believe that our mobility is the result of our elbow grease and nothing more."
+            ]
+        },
+        {
+            "id": "mobility",
+            "partOfSpeech": "noun",
+            "text": "the ability to change one's social or socioeconomic position in a community and especially to improve it",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/mobility",
+            "examples": [
+                "… its efforts were supported by the cavalry which … compensated for the infantry's lack of mobility.",
+                "… it becomes cost-effective and socially advantageous to provide urban mobility by means of metros: urban rail mass transit systems on exclusive rights-of-way.",
+                "… the physical challenges of vision loss, hearing loss, and reduced mobility.",
+                "When large doses of steroids restored mobility, they also created irritability, insatiable appetite, and facial hair …",
+                "A large body of academic research shows that inequality and lack of social mobility hurt not just those at the bottom; they hurt everyone.",
+                "The mythology of the American Dream has made it difficult to start a serious conversation about how to create more opportunity in our society, since many of us still believe that our mobility is the result of our elbow grease and nothing more."
+            ]
+        },
+        {
+            "id": "mobility scooter",
+            "partOfSpeech": "noun",
+            "text": "a vehicle ridden while seated that usually has three or four wheels, is typically propelled by an electric motor, and is used by those with impaired mobility: scooter",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/mobility",
+            "examples": [
+                "… failing health required her to move around the house by mobility scooter.",
+                "Wheelchairs and mobility scooters are important tools to help those with debilitating conditions lead normal lives."
+            ]
+        },
+        {
+            "id": "upward mobility",
+            "partOfSpeech": "noun",
+            "text": "the capacity or facility for rising to a higher social or economic position",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/mobility"
+        },
+        {
+            "id": "micromobility",
+            "partOfSpeech": "noun",
+            "text": "transportation over short distances provided by lightweight, usually single-person vehicles (such as bicycles and scooters)",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/mobility",
+            "examples": [
+                "The arrival of electric scooters and motor-assisted bicycles, backbones of a transportation mode known as micromobility, has been greeted as part of the solution to clogged roadways and unbearable travel delays.",
+                "If micro-mobility continues to evolve and gain in popularity, it will raise a host of questions for public officials. The demand for bike lanes could, for example, increase sharply …"
+            ]
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "mō-ˈbi-lə-tē",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/m/mobile03.mp3",
+        "antonyms": [
+            "immobility"
+        ],
+        "related": [
+            "quality",
+            "mobile",
+            "nomadic",
+            "locomotion",
+            "motive power",
+            "motility",
+            "movability",
+            "movableness",
+            "maneuverability",
+            "manoeuvrability",
+            "manipulability",
+            "restlessness"
+        ]
+    }
+}
