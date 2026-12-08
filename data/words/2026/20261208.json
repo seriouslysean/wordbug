@@ -1,0 +1,170 @@
+{
+    "word": "ante",
+    "date": "20261208",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "ante",
+            "partOfSpeech": "noun",
+            "text": "a poker stake usually put up before the deal to build the pot",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante",
+            "examples": [
+                "The dealer called for a dollar ante.",
+                "These improvements would raise the ante.",
+                "The new law ups the ante on tax cheats.",
+                "a film that ups the ante on special effects"
+            ]
+        },
+        {
+            "id": "ante",
+            "partOfSpeech": "noun",
+            "text": "cost, price",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante",
+            "examples": [
+                "The dealer called for a dollar ante.",
+                "These improvements would raise the ante.",
+                "The new law ups the ante on tax cheats.",
+                "a film that ups the ante on special effects"
+            ]
+        },
+        {
+            "id": "ante",
+            "partOfSpeech": "noun",
+            "text": "risk, stakes",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante",
+            "examples": [
+                "The dealer called for a dollar ante.",
+                "These improvements would raise the ante.",
+                "The new law ups the ante on tax cheats.",
+                "a film that ups the ante on special effects"
+            ]
+        },
+        {
+            "id": "ante",
+            "partOfSpeech": "verb",
+            "text": "to put up (an ante); also: pay, produce —usually used with up",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        },
+        {
+            "id": "ante",
+            "partOfSpeech": "verb",
+            "text": "pay up —usually used with up",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        },
+        {
+            "id": "ante-",
+            "partOfSpeech": "noun",
+            "text": "prior: earlier",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante",
+            "examples": [
+                "antedate",
+                "anteroom",
+                "antediluvian"
+            ]
+        },
+        {
+            "id": "ante-",
+            "partOfSpeech": "noun",
+            "text": "anterior: forward",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante",
+            "examples": [
+                "antedate",
+                "anteroom",
+                "antediluvian"
+            ]
+        },
+        {
+            "id": "ante-",
+            "partOfSpeech": "noun",
+            "text": "prior to: earlier than",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante",
+            "examples": [
+                "antedate",
+                "anteroom",
+                "antediluvian"
+            ]
+        },
+        {
+            "id": "ante meridiem",
+            "partOfSpeech": "adjective",
+            "text": "being before noon —abbreviation AM, a.m., or (British) am",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        },
+        {
+            "id": "ante-post",
+            "partOfSpeech": "adjective",
+            "text": "relating to or being wagers on a horse race made especially before the day of the race",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        },
+        {
+            "id": "penny-ante",
+            "partOfSpeech": "adjective",
+            "text": "small-time, two-bit",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        },
+        {
+            "id": "penny ante",
+            "partOfSpeech": "noun",
+            "text": "poker played for very low stakes",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        },
+        {
+            "id": "status quo ante",
+            "partOfSpeech": "noun",
+            "text": "the state of affairs that existed previously",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        },
+        {
+            "id": "pereant qui ante nos nostra dixerunt:f",
+            "label": "Latin phrase",
+            "text": "may they perish who have uttered ours (our ideas) before us",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        },
+        {
+            "id": "status quo ante bellum:f",
+            "label": "Latin phrase",
+            "text": "the state existing before the war",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ante"
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "ˈan-tē",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/a/ante0001.mp3",
+        "etymology": "borrowed from Latin ante \"before, preceding\" — more at ante-",
+        "related": [
+            "stake",
+            "stakes"
+        ]
+    }
+}
