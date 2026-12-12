@@ -1,0 +1,58 @@
+{
+    "word": "ream",
+    "date": "20261212",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "ream",
+            "partOfSpeech": "noun",
+            "text": "a quantity of paper being 20 quires or variously 480, 500, or 516 sheets",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ream"
+        },
+        {
+            "id": "ream",
+            "partOfSpeech": "noun",
+            "text": "a great amount —usually plural",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ream"
+        },
+        {
+            "id": "ream",
+            "partOfSpeech": "verb",
+            "text": "to widen the opening of (a hole): countersink",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ream"
+        },
+        {
+            "id": "ream",
+            "partOfSpeech": "verb",
+            "text": "to enlarge, shape, or smooth out (a hole) with a reamer",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ream"
+        },
+        {
+            "id": "ream",
+            "partOfSpeech": "verb",
+            "text": "to enlarge the bore of (something, such as a gun) in this way",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/ream"
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "ˈrēm",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/r/ream0001.mp3",
+        "etymology": "Middle English reme, from Anglo-French, ultimately from Arabic rizma, literally, bundle",
+        "related": [
+            "large indefinite quantity",
+            "large indefinite amount",
+            "definite quantity"
+        ]
+    }
+}
