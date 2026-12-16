@@ -1,0 +1,30 @@
+{
+    "word": "salmonella",
+    "date": "20261216",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "salmonella",
+            "partOfSpeech": "noun",
+            "text": "any of a genus (Salmonella) of usually motile enterobacteria that are pathogenic for humans and other warm-blooded animals and cause food poisoning, gastrointestinal inflammation, typhoid fever, or septicemia",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/salmonella"
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "ˌsal-mə-ˈne-lə",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/s/salmon03.mp3",
+        "etymology": "New Latin, from Daniel E. Salmon †1914 American veterinarian",
+        "related": [
+            "enteric bacteria",
+            "enterobacteria",
+            "Salmonella enteritidis",
+            "Gartner's bacillus",
+            "Salmonella typhimurium",
+            "typhoid bacillus",
+            "Salmonella typhosa"
+        ]
+    }
+}
