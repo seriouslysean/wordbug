@@ -1,0 +1,26 @@
+{
+    "word": "pancreas",
+    "date": "20261217",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "pancreas",
+            "partOfSpeech": "noun",
+            "text": "a large lobulated gland of vertebrates that secretes digestive enzymes and the hormones insulin and glucagon",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/pancreas"
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "ˈpaŋ-krē-əs",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/p/pancre01.mp3",
+        "etymology": "New Latin, from Greek pankreas sweetbread, from pan- + kreas flesh, meat — more at raw",
+        "related": [
+            "exocrine gland",
+            "exocrine",
+            "pancreatic"
+        ]
+    }
+}
