@@ -1,0 +1,55 @@
+{
+    "word": "blithe",
+    "date": "20261219",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "blithe",
+            "partOfSpeech": "adjective",
+            "text": "lacking due thought or consideration: casual, heedless",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/blithe",
+            "examples": [
+                "blithe unconcern",
+                "a blithe disregard for the rights of others",
+                "a blithe spirit",
+                "blithe enjoyment"
+            ]
+        },
+        {
+            "id": "blithe",
+            "partOfSpeech": "adjective",
+            "text": "of a happy lighthearted character or disposition",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/blithe",
+            "examples": [
+                "blithe unconcern",
+                "a blithe disregard for the rights of others",
+                "a blithe spirit",
+                "blithe enjoyment"
+            ]
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "ˈblīth",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/b/blithe02.mp3",
+        "etymology": "Middle English, from Old English blīthe; akin to Old High German blīdi joyous",
+        "synonyms": [
+            "unconcerned",
+            "blithesome",
+            "lighthearted",
+            "lightsome",
+            "light-hearted",
+            "cheerful"
+        ],
+        "related": [
+            "carefreeness",
+            "insouciance",
+            "cheerfulness",
+            "blitheness"
+        ]
+    }
+}
