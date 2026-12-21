@@ -1,0 +1,24 @@
+{
+    "word": "amalgamated",
+    "date": "20261220",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "amalgamate",
+            "partOfSpeech": "verb",
+            "text": "to unite in or as if in an amalgam; especially: to merge into a single body",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/amalgamated",
+            "examples": [
+                "They amalgamated the hospital with the university."
+            ]
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "ə-ˈmal-gə-ˌmāt",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/a/amalga02.mp3",
+        "etymology": "borrowed from Medieval Latin amalgamātus, past participle of amalgamāre \"to combine (a metal) with mercury,\" verbal derivative of amalgama amalgam"
+    }
+}
