@@ -606,6 +606,7 @@ All statistics computed at build time from `allWords`:
 
 - **Letter patterns**: Palindromes, double/triple letters, alphabetical sequences, same start/end
 - **All consonants**: a word with at least one consonant and no vowel (a, e, i, o, u). Only a vowel disqualifies it, so punctuation does not: `pb&j` and `tsk-tsk` count, and `42`, which has no consonant, does not
+- **Length**: the letters and digits of an entry, an accented letter once (`getWordLength` in `utils/text-pattern-utils.ts`), so `ice cream` is 8 and `pb&j` is 3. The length pages, the longest and shortest words and every label that names a length read it
 - **Word endings**: Common suffixes (-ed, -ing, -ly, -ness, -ful, -less)
 - **Letter analysis**: Most/least common letters (ranked by the number of words containing the letter, case-insensitive, not by total occurrences; `getLetterStats` is the single definition for the stat, its page, and its metadata), vowel/consonant ratios
 - **Streaks**: Current and longest consecutive word streaks

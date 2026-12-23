@@ -38,7 +38,7 @@ Pattern: put pure logic in `utils/`, create thin wrapper in `src/utils/` that de
 ```typescript
 // utils/word-data-utils.ts — Pure, works everywhere
 export const getWordsByLength = (length: number, words: WordData[]): WordData[] =>
-  words.filter(word => word.word.length === length);
+  words.filter(word => getWordLength(word.word) === length);
 
 // src/utils/word-data-utils.ts — Astro wrapper, cached collection
 import { getWordsByLength as pure } from '#utils/word-data-utils';

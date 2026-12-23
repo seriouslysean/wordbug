@@ -19,7 +19,7 @@ import {
 } from '#astro-utils/word-stats-utils';
 import Heading from '#components/Heading.astro';
 import Layout from '#layouts/Layout.astro';
-import { getConsonantCount, getVowelCount } from '#utils/text-utils';
+import { getConsonantCount, getVowelCount, getWordLength } from '#utils/text-utils';
 import { 
   allWords, 
   availableLengths,
@@ -49,8 +49,8 @@ const milestoneCount = milestoneWords.length;
 // Word length stats
 const lengthItems = [
   ...(lengthCount > 0 ? [{ label: t('stats.word_lengths'), value: lengthCount, href: getWordsLengthUrl() }] : []),
-  ...(wordStats.shortest ? [{ label: tp('stats.shortest', wordStats.shortest.word.length), value: wordStats.shortest, isWord: true }] : []),
-  ...(wordStats.longest ? [{ label: tp('stats.longest', wordStats.longest.word.length), value: wordStats.longest, isWord: true }] : [])
+  ...(wordStats.shortest ? [{ label: tp('stats.shortest', getWordLength(wordStats.shortest.word)), value: wordStats.shortest, isWord: true }] : []),
+  ...(wordStats.longest ? [{ label: tp('stats.longest', getWordLength(wordStats.longest.word)), value: wordStats.longest, isWord: true }] : [])
 ];
 
 // Syllable stats

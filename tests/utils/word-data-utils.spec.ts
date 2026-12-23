@@ -356,6 +356,19 @@ describe('word-data-utils', () => {
       // year2024=8, year2023=8 (yesterday=9)
       expect(result[8]).toHaveLength(2);
     });
+
+    it.each([
+      ['ice cream', 8, 'no space'],
+      ['catch-22', 7, 'digits but no hyphen'],
+      ['sacr\u00e9 bleu', 9, 'an accented letter once'],
+      ['sacre\u0301 bleu', 9, 'an accented letter once when its mark is stored apart'],
+    ])('counts %s as %i: %s', (word, length) => {
+      const words = [makeWord(word, '20250101')];
+
+      expect(getAvailableLengths(words)).toEqual([length]);
+      expect(getWordsByLength(length, words)).toEqual(words);
+      expect(groupWordsByLength(words)).toEqual({ [length]: words });
+    });
   });
 
   describe('letter utilities', () => {
@@ -593,7 +606,7 @@ describe('pure groupWords* helpers (utils/word-data-utils)', () => {
     makeWord('older', '20231215', [{ partOfSpeech: 'adjective', text: 'aged' }]),
   ];
 
-  it('groupWordsByLength buckets by character length', async () => {
+  it('groupWordsByLength buckets by length', async () => {
     const { groupWordsByLength: pure } = await import('#utils/word-data-utils');
     const result = pure(data);
     expect(Object.keys(result).map(Number).toSorted((a, b) => a - b)).toEqual([3, 4, 5]);

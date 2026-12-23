@@ -110,6 +110,15 @@ export const isPalindrome = (word: string): boolean => {
 };
 
 /**
+ * Count the letters and digits in word. This is the length a word is shown and
+ * grouped by: "ice cream" is an 8-letter entry, and String.length counts its space.
+ * @param word - Word to measure
+ * @returns Number of letters and digits, an accented letter counted once
+ */
+export const getWordLength = (word: string): number =>
+  word.match(TEXT_PATTERNS.LETTERS_AND_DIGITS)?.length ?? 0;
+
+/**
  * Count vowels in word
  * @param word - Word to analyze
  * @returns Number of vowels found (case-insensitive)

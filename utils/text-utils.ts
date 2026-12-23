@@ -65,6 +65,7 @@ export {
   isAllVowels,
   isAllConsonants,
   isPalindrome,
+  getWordLength,
   getVowelCount,
   getConsonantCount,
   startsWithVowel,

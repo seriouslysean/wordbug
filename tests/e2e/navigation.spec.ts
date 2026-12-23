@@ -159,6 +159,21 @@ test.describe('user journeys', () => {
 		await expect(page.locator('.word-senses')).toBeVisible();
 	});
 
+	test('the length link of a phrase opens a page that lists the phrase', async ({ page }) => {
+		// The word list holds every entry, so a phrase is found without its URL
+		await page.goto('/word/');
+		const phrase = page.locator('main a.word-link')
+			.filter({ has: page.locator('.word-link__word', { hasText: /\w \w/ }) })
+			.first();
+		const phraseUrl = await phrase.getAttribute('href');
+		await phrase.click();
+		await expect(page.locator('#word-title')).toBeVisible();
+
+		await page.locator('.word-context a[href^="/browse/length/"]').click();
+
+		await expect(page.locator(`main a.word-link[href="${phraseUrl}"]`)).toBeVisible();
+	});
+
 	test('word page surfaces the senses slider and meta line', async ({ page }) => {
 		await page.goto('/');
 		await page.locator('.past-words a.word-link').first().click();

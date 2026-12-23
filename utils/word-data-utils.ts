@@ -6,6 +6,7 @@ import type { BasePartOfSpeech } from '#constants/parts-of-speech';
 import { BASE_PARTS_OF_SPEECH, isBasePartOfSpeech } from '#constants/parts-of-speech';
 import { MAX_SENSE_EXAMPLES } from '#constants/text-patterns';
 import { getMonthSlugFromDate } from '#utils/date-utils';
+import { getWordLength } from '#utils/text-pattern-utils';
 import { getDefinitionLicense } from '#utils/attribution-utils';
 import { toDefinitionSegments } from '#utils/definition-text';
 import { slugify } from '#utils/text-utils';
@@ -75,7 +76,7 @@ export const getAvailableYears = (words: WordData[]): string[] => {
  * Get all available word lengths
  */
 export const getAvailableLengths = (words: WordData[]): number[] => {
-  const lengths = [...new Set(words.map(word => word.word.length))];
+  const lengths = [...new Set(words.map(word => getWordLength(word.word)))];
   return lengths.toSorted((a, b) => a - b);
 };
 
@@ -273,7 +274,7 @@ export const getAvailablePartsOfSpeech = (words: WordData[]): string[] => {
  * Get words of a specific length
  */
 export const getWordsByLength = (length: number, words: WordData[]): WordData[] => {
-  return words.filter(word => word.word.length === length);
+  return words.filter(word => getWordLength(word.word) === length);
 };
 
 /**
@@ -301,7 +302,7 @@ export const getWordsByPartOfSpeech = (partOfSpeech: string, words: WordData[]):
  * Avoids the O(n^2) build-time cost of calling getWordsByLength once per word.
  */
 export const groupWordsByLength = (words: WordData[]): WordGrouping<number> =>
-  Object.groupBy(words, word => word.word.length);
+  Object.groupBy(words, word => getWordLength(word.word));
 
 /**
  * Group all words by first letter (lowercase) in a single pass. Letter pages

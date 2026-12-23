@@ -7,6 +7,7 @@ import {
   groupWordsByPartOfSpeech,
   groupWordsByYear,
 } from '#utils/word-data-utils';
+import { getWordLength } from '#utils/text-utils';
 import WordPage from '#components/WordPage.astro';
 import { slugify } from '#astro-utils/url-utils';
 import type { WordData } from '#types';
@@ -25,7 +26,7 @@ export async function getStaticPaths() {
   const paths = allWords.map(wordData => {
     const { previousWord, nextWord } = getAdjacentWords(wordData.date, allWords);
 
-    const wordLength = wordData.word.length;
+    const wordLength = getWordLength(wordData.word);
     const firstLetter = wordData.word.charAt(0).toLowerCase();
     const year = wordData.date.slice(0, 4);
     // The first sense the page shows, so the cell names a group the word is

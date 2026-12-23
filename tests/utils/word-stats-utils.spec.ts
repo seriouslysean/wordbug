@@ -346,6 +346,17 @@ describe('word-stats-utils', () => {
       expect(requireValue(stats.shortestPalindrome).word).toBe('a');
       expect(stats.letterFrequency.e).toBeGreaterThan(0);
     });
+
+    // Each entry with a space or a sign comes first, and ties with the word
+    // after it when every character counts
+    it('ranks an entry by its letters and digits', () => {
+      const stats = getWordStats(['ice cream', 'breakfast', 'tut-tut', 'racecar', 'jazz', 'pb&j']
+        .map((word, index) => makeWord(word, `2024010${index + 1}`)));
+
+      expect(requireValue(stats.longest).word).toBe('breakfast');
+      expect(requireValue(stats.shortest).word).toBe('pb&j');
+      expect(requireValue(stats.longestPalindrome).word).toBe('racecar');
+    });
   });
 
   describe('getSyllableStats', () => {
