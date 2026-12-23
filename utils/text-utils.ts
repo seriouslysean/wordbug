@@ -72,16 +72,10 @@ export {
 } from '#utils/text-pattern-utils';
 
 /**
- * Count syllables in English word using modern heuristic algorithm
- * Based on vowel groups with linguistic rule adjustments
- * @param word - Word to analyze
- * @returns Estimated syllable count (minimum 1 for non-empty words)
+ * Estimate the syllables of one English word by its vowel groups, with
+ * adjustments for common silent endings.
  */
-export const countSyllables = (word: string): number => {
-  if (!word) {
-    return 0;
-  }
-
+const countWordSyllables = (word: string): number => {
   const clean = word.toLowerCase().replaceAll(/[^a-z]/g, '');
   if (!clean) {
     return 0;
@@ -110,3 +104,12 @@ export const countSyllables = (word: string): number => {
 
   return adjustments.reduce((count, adjust) => adjust(count), baseCount);
 };
+
+/**
+ * Estimate the syllables of an entry, word by word: "ice cream" read as one
+ * word joins vowels that are not said together and hides a silent ending.
+ * @param word - Word or phrase to analyze
+ * @returns Estimated syllable count (minimum 1 for each word with a letter)
+ */
+export const countSyllables = (word: string): number =>
+  word ? word.split(/[\s-]+/).reduce((total, part) => total + countWordSyllables(part), 0) : 0;

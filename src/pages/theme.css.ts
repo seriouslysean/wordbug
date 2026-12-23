@@ -18,8 +18,10 @@ export const GET: APIRoute = () => {
     `--color-primary-dark: ${COLOR_PRIMARY_DARK}`,
   ].join('; ');
 
-  const darkOverrides = [
-    COLOR_DARK_BACKGROUND && `--color-background: ${COLOR_DARK_BACKGROUND}`,
+  // The dark background turns dark mode on: the other colors are chosen
+  // against it, and light text alone would sit on the light background
+  const darkOverrides = COLOR_DARK_BACKGROUND && [
+    `--color-background: ${COLOR_DARK_BACKGROUND}`,
     COLOR_DARK_BACKGROUND_LIGHT && `--color-background-light: ${COLOR_DARK_BACKGROUND_LIGHT}`,
     COLOR_DARK_PRIMARY && `--color-primary: ${COLOR_DARK_PRIMARY}`,
     COLOR_DARK_PRIMARY_LIGHT && `--color-primary-light: ${COLOR_DARK_PRIMARY_LIGHT}`,

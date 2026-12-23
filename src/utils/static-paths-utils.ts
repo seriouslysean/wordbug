@@ -10,6 +10,7 @@ import { allWords } from '#astro-utils/word-data-utils';
 import {
   getChronologicalMilestones,
   getCurrentStreakStats,
+  getCurrentStreakWords,
   getLetterPatternStats,
   getLetterStats,
   getLongestStreakWords,
@@ -112,19 +113,11 @@ const createStatsConfig = (words: WordData[]): StatsConfig[] => {
     // Streak stats
     {
       slug: STATS_SLUGS.CURRENT_STREAK,
-      data: (() => {
-        if (streakStats.currentStreak <= 0) {
-          return [];
-        }
-        return words
-          .toSorted((a, b) => b.date.localeCompare(a.date))
-          .slice(0, streakStats.currentStreak)
-          .map((w, i) => ({
-            ...w,
-            label: `${ordinal(i + 1)} Day`,
-          }))
-          .toReversed();
-      })(),
+      // Newest first; reversed so the day a streak began is its 1st
+      data: getCurrentStreakWords(words).toReversed().map((w, i) => ({
+        ...w,
+        label: `${ordinal(i + 1)} Day`,
+      })),
       definition: getDefinition(DYNAMIC_STATS_DEFINITIONS, STATS_SLUGS.CURRENT_STREAK),
       type: TEMPLATE.MILESTONE,
       arg: streakStats.currentStreak,

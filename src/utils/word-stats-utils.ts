@@ -9,6 +9,7 @@ export {
   getLongestStreakWords,
   getChronologicalMilestones,
   getCurrentStreakStats,
+  getCurrentStreakWords,
   getAntiStreakStats,
   getSyllableStats,
   getLetterTypeStats,

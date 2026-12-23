@@ -137,6 +137,19 @@ test.describe('SEO build output', () => {
 		expect(data['@context']).toBe('https://schema.org');
 	});
 
+	test('a statistics page counts its words in its structured data', async ({ page }) => {
+		for (const path of ['/stats/double-letters/', '/stats/milestone-words/']) {
+			await page.goto(path);
+
+			const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+			const collection = blocks.map(block => JSON.parse(block)).find(data => data['@type'] === 'CollectionPage');
+			const words = await page.locator('main a[href^="/word/"]').count();
+
+			expect(words).toBeGreaterThan(0);
+			expect(collection.mainEntity.numberOfItems).toBe(words);
+		}
+	});
+
 	test('RSS feed and sitemap are discoverable', async ({ page, request }) => {
 		await page.goto('/');
 		const feed = page.locator('link[type="application/rss+xml"]');

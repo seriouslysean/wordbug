@@ -304,10 +304,14 @@ export const groupWordsByLength = (words: WordData[]): WordGrouping<number> =>
   Object.groupBy(words, word => word.word.length);
 
 /**
- * Group all words by first letter (lowercase) in a single pass.
+ * Group all words by first letter (lowercase) in a single pass. Letter pages
+ * are a to z, so a word that starts with anything else is in no group.
  */
 export const groupWordsByLetter = (words: WordData[]): WordGrouping<string> =>
-  Object.groupBy(words, word => word.word.charAt(0).toLowerCase());
+  Object.groupBy(
+    words.filter(word => /^[a-z]/i.test(word.word)),
+    word => word.word.charAt(0).toLowerCase(),
+  );
 
 /**
  * Group all words by year (YYYY from word.date) in a single pass.

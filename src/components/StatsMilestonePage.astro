@@ -11,7 +11,7 @@ interface Props {
 const { words, descriptionText } = Astro.props;
 ---
 
-<StatsPageTemplate descriptionText={descriptionText}>
+<StatsPageTemplate descriptionText={descriptionText} itemCount={words.length}>
 
   <section class="milestones__section">
     <dl class="milestones__list">

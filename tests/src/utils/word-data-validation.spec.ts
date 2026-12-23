@@ -1,6 +1,7 @@
-import { describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import type { WordData } from '#types';
 
-const ctx = vi.hoisted(() => ({
+const ctx = vi.hoisted((): { words: Array<{ id: string; data: WordData }> } => ({
   words: [{
     id: '2025/20250121',
     data: {
@@ -21,9 +22,27 @@ vi.mock('astro:content', () => ({
 }));
 
 describe('word collection loading', () => {
+  beforeEach(() => {
+    vi.resetModules();
+  });
+
   it('fails the build with the word and source id when stored data is invalid', async () => {
     await expect(import('#astro-utils/word-data-utils')).rejects.toThrow(
       'Invalid word data for "occasional" in 2025/20250121',
     );
+  });
+
+  // The CLI tools read the stored date and name a card after it, so a page
+  // dated by its file name pointed at a card that was never drawn
+  it('dates a word by its record, whatever its file is called', async () => {
+    const data: WordData['data'] = [{ text: 'a definition', partOfSpeech: 'noun' }];
+    ctx.words = [
+      { id: '2024/alpha', data: { word: 'alpha', date: '20240101', adapter: 'manual', data } },
+      { id: '2024/20240105', data: { word: 'beta', date: '20240102', adapter: 'manual', data } },
+    ];
+
+    const { allWords } = await import('#astro-utils/word-data-utils');
+
+    expect(allWords.map(({ word, date }) => [word, date])).toEqual([['beta', '20240102'], ['alpha', '20240101']]);
   });
 });

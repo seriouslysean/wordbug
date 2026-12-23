@@ -54,11 +54,7 @@ export async function getWordsFromCollection(): Promise<WordData[]> {
 
   return words
     .map(entry => {
-      const extractedDate = entry.id.includes('/') ? entry.id.split('/').pop() : entry.id;
-      const wordData: WordData = {
-        ...entry.data,
-        date: extractedDate || entry.data.date,
-      };
+      const wordData: WordData = entry.data;
       if (!isWordData(wordData)) {
         throw new Error(`Invalid word data for "${entry.data.word}" in ${entry.id}`);
       }
@@ -300,8 +296,7 @@ export const getWordsByLength = (length: number, words: WordData[] = allWords): 
  * @returns Object with letter keys and word arrays
  */
 export const groupWordsByLetter = (words: WordData[]): Record<string, WordData[]> => {
-  const alphabeticWords = words.filter(word => /^[a-z]/i.test(word.word));
-  const groups = groupWordsByLetterPure(alphabeticWords);
+  const groups = groupWordsByLetterPure(words);
   return Object.fromEntries(
     Object.entries(groups)
       .toSorted(([a], [b]) => a.localeCompare(b))

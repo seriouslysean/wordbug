@@ -98,6 +98,32 @@ test('keeps only the latest query while the word index is loading', async ({ pag
   await expect(results.first()).toContainText('banana');
 });
 
+test('lists a match once when a query comes back while the word index is loading', async ({ page }) => {
+  const responseReady = Promise.withResolvers<void>();
+  await page.route('**/words.json', async route => {
+    await responseReady.promise;
+    await route.fulfill({
+      contentType: 'application/json',
+      body: JSON.stringify([
+        { word: 'banana', date: '20250102' },
+        { word: 'blue', date: '20250103' },
+      ]),
+    });
+  });
+  await page.goto('/');
+  await page.locator('#site-search-toggle').click();
+
+  const input = page.locator('#site-search-input');
+  await input.fill('b');
+  await input.fill('bl');
+  await input.fill('b');
+  responseReady.resolve();
+
+  const results = page.locator('#site-search-results a');
+  await expect(results.first()).toBeVisible();
+  await expect(results).toHaveCount(2);
+});
+
 test('recovers when the word index request fails', async ({ page }) => {
   let requests = 0;
   await page.route('**/words.json', async route => {

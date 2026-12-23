@@ -608,6 +608,13 @@ describe('pure groupWords* helpers (utils/word-data-utils)', () => {
     expect(result.r).toHaveLength(1);
   });
 
+  // A word page links each group to its letter page, and those are a to z only
+  it('groupWordsByLetter makes no group for a first character without a letter page', async () => {
+    const { groupWordsByLetter: pure } = await import('#utils/word-data-utils');
+    const words = ['3d', '360', 'élan', 'état', "'tis", 'apple'].map((word, index) => makeWord(word, `2025010${index + 1}`));
+    expect(Object.keys(pure(words))).toEqual(['a']);
+  });
+
   it('groupWordsByYear buckets by YYYY prefix of date', async () => {
     const { groupWordsByYear: pure } = await import('#utils/word-data-utils');
     const result = pure(data);

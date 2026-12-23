@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 import type { WordData } from '#types';
-import { formatDate } from '#utils/date-utils';
+import { formatDate, monthSlugToNumber } from '#utils/date-utils';
 import { getAllPageMetadata } from '#utils/page-metadata-utils';
 import { generateWordDataHash } from '#astro-utils/word-data-utils';
 import { getFullUrl, getUrl, getWordUrl } from '#astro-utils/url-utils';
@@ -132,6 +132,15 @@ export function generateHealthTxt(words: WordData[]): string {
 }
 
 /**
+ * A month page's place in time, as YYYYMM. Its path ends in the month's name,
+ * which sorts by letter and not by date.
+ */
+const getMonthPageOrder = (path: string): number => {
+  const [, year, month = ''] = path.match(URL_PATTERNS.MONTH_PAGE) ?? [];
+  return Number(year) * 100 + (monthSlugToNumber(month) ?? 0);
+};
+
+/**
  * Generates llms.txt content with recent words and key site links
  *
  * @param [words=allWords] - Array of word data to use for stats
@@ -166,7 +175,7 @@ export function generateLlmsTxt(words: WordData[]): string | null {
     .toSorted((a, b) => b.path.localeCompare(a.path));
   const monthPages = allPages
     .filter(p => URL_PATTERNS.MONTH_PAGE.test(p.path))
-    .toSorted((a, b) => b.path.localeCompare(a.path));
+    .toSorted((a, b) => getMonthPageOrder(b.path) - getMonthPageOrder(a.path));
   const lengthIndexPage = allPages.find(p => p.path === BROWSE_PATHS.LENGTH);
   const lengthPages = allPages
     .filter(p => URL_PATTERNS.LENGTH_PAGE.test(p.path))
