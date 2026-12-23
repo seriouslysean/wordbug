@@ -69,6 +69,15 @@ export const isRateLimited = (error: unknown): boolean =>
  */
 export const ADAPTER_FETCH_TIMEOUT_MS = 15000;
 
+/** Whether fetch accepts the address: one without a scheme, or with a user name in it, is refused. */
+const isUsableAddress = (url: string): boolean => {
+  try {
+    return Boolean(new Request(url));
+  } catch {
+    return false;
+  }
+};
+
 /**
  * Wraps fetch to convert network-level failures (DNS, connection refused,
  * timeout) into descriptive errors with adapter context.
@@ -78,6 +87,10 @@ export const ADAPTER_FETCH_TIMEOUT_MS = 15000;
  * are the request headers a partner asks its clients to send.
  */
 export async function adapterFetch(url: string, adapterName: string, headers?: Record<string, string>): Promise<Response> {
+  // fetch would quote an address it refuses, in its message and its cause, and the query carries the API key
+  if (!isUsableAddress(url)) {
+    throw new Error(`${adapterName} request address is not valid: ${url.split('?')[0]}`);
+  }
   try {
     return await fetch(url, { ...(headers ? { headers } : {}), signal: AbortSignal.timeout(ADAPTER_FETCH_TIMEOUT_MS) });
   } catch (error) {

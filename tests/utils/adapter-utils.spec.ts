@@ -1,3 +1,4 @@
+import { inspect } from 'node:util';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { BasePartOfSpeech } from '#constants/parts-of-speech';
@@ -122,6 +123,19 @@ describe('adapter-utils', () => {
         throw new Error('Expected a timeout DOMException cause');
       }
       expect(error.cause.name).toBe('TimeoutError');
+    });
+
+    // fetch refuses these addresses before any request and quotes them in full, in the message and in the
+    // cause. The message is printed, and the error can go to Sentry
+    it.each([
+      ['without its scheme', 'dictionary.example/json/test?key=secret'],
+      ['without its scheme, and a line break after the key', 'dictionary.example/json/test?key=secret\n'],
+      ['with a user name', 'https://user@dictionary.example/json/test?key=secret'],
+    ])('keeps the API key out of the error for an address %s', async (_case, url) => {
+      const error = getError(await adapterFetch(url, 'Merriam-Webster').catch(e => e));
+
+      expect(error.message).toContain('dictionary.example/json/test');
+      expect(inspect(error)).not.toContain('secret');
     });
 
     it('wraps non-Error throws with adapter context', async () => {
