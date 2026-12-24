@@ -97,10 +97,10 @@ test.describe('user journeys', () => {
 		await expect(page).toHaveURL(/\/attributions\/$/);
 
 		// The demo words come from Merriam-Webster and Wiktionary. The logo is
-		// the imported file as built, so its request must succeed, not only its tag
+		// the imported file as built, so its request must succeed, not only its tag, and may still be running
 		const logo = page.locator('#merriam-webster img');
 		await expect(logo).toBeVisible();
-		expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+		await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 		await expect(page.locator('#wiktionary a[rel~="license"]')).toBeVisible();
 	});
 
