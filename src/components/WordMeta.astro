@@ -19,7 +19,7 @@ const pron = getPronunciation(word);
 const pronunciation = enrichment?.pronunciation ?? (pron ? `/${pron.ipa}/` : '');
 const audio = enrichment?.audio;
 const syllables = pron?.syllableCount ?? countSyllables(word);
-const { band } = getFrequencyBand(word);
+const frequency = getFrequencyBand(word);
 ---
 
 <div class="word-meta">
@@ -38,7 +38,7 @@ const { band } = getFrequencyBand(word);
       </span>
     )}
     <span>{tp('word.syllables', syllables)}</span>
-    <span class="word-meta__rarity">{t(`word.rarity.${band}`)}</span>
+    {frequency && <span class="word-meta__rarity">{t(`word.rarity.${frequency.band}`)}</span>}
   </p>
   {audio && (
     <audio class="word-meta__audio" preload="none" src={audio}></audio>

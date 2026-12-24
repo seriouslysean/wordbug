@@ -19,7 +19,9 @@ enrichment, search, and build-time visualizations. All code is site-agnostic
   Components: `WordSenses`, `WordMeta`, `WordSynonyms`, `WordEtymology`.
 - **Offline build-time enrichment.** SUBTLEX rarity band (`word-frequency-utils`)
   and CMU pronunciation/IPA + authoritative syllable count (`pronunciation-utils`),
-  computed at build from the word string, never stored. Pinned ISC datasets in
+  computed at build from the word string, never stored. SUBTLEX lists single
+  words of a to z only, so an entry with a space, a hyphen or any other
+  character shows no rarity label. Pinned ISC datasets in
   devDependencies. Syllable counting consolidated to one source
   (`getSyllableCount`) across word pages and stats.
 - **Capture-time enrichment.** Optional word-level `enrichment` object (schema +
