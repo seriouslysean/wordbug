@@ -32,6 +32,7 @@ import {
 } from '#utils/word-data-utils';
 import { getErrorMessage } from '#utils/text-utils';
 import { isWordData } from '#utils/stored-word-validation';
+import { assertOneWordPerAddress } from '#utils/word-addresses';
 import {
   getLetterStats,
   getWordStats,
@@ -50,21 +51,19 @@ import { logger } from '#astro-utils/logger';
  */
 export async function getWordsFromCollection(): Promise<WordData[]> {
   const { getCollection } = await import('astro:content');
-  const words = await getCollection('words');
+  const entries = await getCollection('words');
 
-  return words
+  const words = entries
     .map(entry => {
-      const extractedDate = entry.id.includes('/') ? entry.id.split('/').pop() : entry.id;
-      const wordData: WordData = {
-        ...entry.data,
-        date: extractedDate || entry.data.date,
-      };
+      const wordData: WordData = entry.data;
       if (!isWordData(wordData)) {
         throw new Error(`Invalid word data for "${entry.data.word}" in ${entry.id}`);
       }
       return wordData;
     })
     .toSorted((a, b) => b.date.localeCompare(a.date));
+  assertOneWordPerAddress(words);
+  return words;
 }
 
 /**
@@ -300,8 +299,7 @@ export const getWordsByLength = (length: number, words: WordData[] = allWords): 
  * @returns Object with letter keys and word arrays
  */
 export const groupWordsByLetter = (words: WordData[]): Record<string, WordData[]> => {
-  const alphabeticWords = words.filter(word => /^[a-z]/i.test(word.word));
-  const groups = groupWordsByLetterPure(alphabeticWords);
+  const groups = groupWordsByLetterPure(words);
   return Object.fromEntries(
     Object.entries(groups)
       .toSorted(([a], [b]) => a.localeCompare(b))

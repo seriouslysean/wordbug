@@ -117,6 +117,16 @@ describe('text-utils', () => {
       expect(countSyllables('ate')).toBe(1);
     });
 
+    it.each([
+      ['ice cream', 2],
+      ['no one', 2],
+      ['balance beam', 3],
+      ['remote control', 4],
+      ['tic-tac-toe', 3],
+    ])('counts each word of %j', (entry, syllables) => {
+      expect(countSyllables(entry)).toBe(syllables);
+    });
+
     it('ensures minimum of 1 syllable', () => {
       expect(countSyllables('a')).toBe(1);
       expect(countSyllables('I')).toBe(1);

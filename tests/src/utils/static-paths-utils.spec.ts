@@ -1,8 +1,12 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import { generateStatsStaticPaths } from '#astro-utils/static-paths-utils';
 
 describe('src/utils/static-paths-utils', () => {
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
   describe('generateStatsStaticPaths', () => {
     it('pairs every props type with the matching words shape', () => {
       const paths = generateStatsStaticPaths();
@@ -24,6 +28,22 @@ describe('src/utils/static-paths-utils', () => {
         throw new Error('Milestone route is missing milestone props');
       }
       expect(milestones.props.words[0]?.label).toBe('1st Word');
+    });
+
+    // As the longest streak is counted: the same words are often both
+    it('counts the days of the current streak from its oldest word', () => {
+      vi.useFakeTimers({ now: new Date(2025, 0, 21, 12) });
+
+      const page = generateStatsStaticPaths().find(({ params }) => params.stat === 'current-streak');
+      if (page?.props.type !== 'milestone') {
+        throw new Error('Current streak route is missing milestone props');
+      }
+
+      expect(page.props.words.map(({ date, label }) => [date, label])).toEqual([
+        ['20250119', '1st Day'],
+        ['20250120', '2nd Day'],
+        ['20250121', '3rd Day'],
+      ]);
     });
   });
 });

@@ -52,6 +52,24 @@ test.describe('SEO build output', () => {
 		expect(new URL(canonical).pathname).toBe(servedPath);
 	});
 
+	test('the address a word had without its accented letter leads to its page', async ({ page }) => {
+		// Only the served build shows that the redirect page exists beside the
+		// word pages and that a browser follows it.
+		await page.goto('/word/');
+		const link = page.locator('.word-link', { hasText: /[\u00e0-\u00ff]/ }).first();
+		const word = await link.locator('.word-link__word').innerText();
+		const href = await link.getAttribute('href');
+		if (href === null) {
+			throw new Error('word link has no href');
+		}
+
+		const formerPath = `/word/${word.replaceAll(/[^\w ]/g, '').replaceAll(' ', '-')}/`;
+		expect(href).not.toBe(formerPath);
+		await page.goto(formerPath);
+		await page.waitForURL(url => url.pathname === href);
+		await expect(page.locator('#word-title')).toHaveText(word);
+	});
+
 	test('the not-found page names no URL of its own', async ({ page }) => {
 		// The host sends this page for whatever URL was missing, so a canonical
 		// link, og:url or breadcrumb trail would name a URL the page is not at
@@ -135,6 +153,19 @@ test.describe('SEO build output', () => {
 		}
 		const data = JSON.parse(content);
 		expect(data['@context']).toBe('https://schema.org');
+	});
+
+	test('a statistics page counts its words in its structured data', async ({ page }) => {
+		for (const path of ['/stats/double-letters/', '/stats/milestone-words/']) {
+			await page.goto(path);
+
+			const blocks = await page.locator('script[type="application/ld+json"]').allTextContents();
+			const collection = blocks.map(block => JSON.parse(block)).find(data => data['@type'] === 'CollectionPage');
+			const words = await page.locator('main a[href^="/word/"]').count();
+
+			expect(words).toBeGreaterThan(0);
+			expect(collection.mainEntity.numberOfItems).toBe(words);
+		}
 	});
 
 	test('RSS feed and sitemap are discoverable', async ({ page, request }) => {

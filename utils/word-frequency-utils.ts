@@ -26,6 +26,12 @@ const totalCount: number = (() => {
 })();
 
 /**
+ * What every SUBTLEX entry is made of: the letters a to z and nothing else, no
+ * space, hyphen, apostrophe or accented letter.
+ */
+const CORPUS_ENTRY = /^[a-z]+$/i;
+
+/**
  * Maps a Zipf score to a commonness band. Cut points follow the canonical
  * low/high-frequency split at Zipf 3.0.
  */
@@ -55,12 +61,19 @@ export const getWordFrequency = (word: string): number | null => {
 /**
  * Classifies a word's commonness on the Zipf scale (log10 occurrences per
  * billion words). Words absent from the corpus fall into the rarest band, since
- * SUBTLEX covers common usage and absence is itself a rarity signal.
+ * SUBTLEX covers common usage and absence is itself a rarity signal. It is one
+ * only for a word the corpus could hold: "ice cream" and "tic-tac-toe" are
+ * absent because of how they are written, so they have no band.
  *
  * Band cut points follow the canonical low/high-frequency split at Zipf 3.0:
  *   common >= 4, uncommon 3-4, rare 2-3, very-rare < 2 (or out of dataset).
+ * @returns The band, or null for an entry the corpus cannot hold
  */
-export const getFrequencyBand = (word: string): FrequencyResult => {
+export const getFrequencyBand = (word: string): FrequencyResult | null => {
+  if (!CORPUS_ENTRY.test(word)) {
+    return null;
+  }
+
   const count = getWordFrequency(word);
   if (count === null) {
     return { band: 'very-rare', zipf: null, count: null, inDataset: false };

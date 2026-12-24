@@ -1,0 +1,15 @@
+{
+    "word": "sacré bleu",
+    "date": "20240714",
+    "adapter": "wiktionary",
+    "preserveCase": false,
+    "data": [
+        {
+            "partOfSpeech": "interjection",
+            "text": "An expression of surprise, exasperation, or dismay; good heavens; oh my gosh.",
+            "attributionText": "Adapted from Wiktionary (CC BY-SA 4.0)",
+            "sourceDictionary": "wiktionary",
+            "sourceUrl": "https://en.wiktionary.org/wiki/sacr%C3%A9_bleu"
+        }
+    ]
+}

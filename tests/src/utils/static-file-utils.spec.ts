@@ -55,6 +55,23 @@ describe('generateLlmsTxt', () => {
     expect(output).toContain('](https://test.com/demo/word/)');
   });
 
+  it('lists month archives newest first', () => {
+    const output = generateLlmsTxt(['20251205', '20251101', '20240901', '20240301', '20240101'].map((date, index) => ({
+      word: `word${index}`,
+      date,
+      adapter: 'manual',
+      data: [{ text: 'A definition', partOfSpeech: 'noun' }],
+    })));
+
+    expect(output?.match(/\/browse\/\d{4}\/[a-z]+\//g)).toEqual([
+      '/browse/2025/december/',
+      '/browse/2025/november/',
+      '/browse/2024/september/',
+      '/browse/2024/march/',
+      '/browse/2024/january/',
+    ]);
+  });
+
   it('leaves the 404 page out: its route is not a URL a host serves', () => {
     expect(generateLlmsTxt(words)).not.toContain('/404');
   });

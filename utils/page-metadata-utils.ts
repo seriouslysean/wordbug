@@ -561,11 +561,14 @@ function getPageMetadataForMap(
     if (monthNumber) {
       const rawName = MONTH_NAMES[monthNumber - 1];
       const monthName = rawName ? rawName.charAt(0).toUpperCase() + rawName.slice(1) : '';
+      // The breadcrumb stays the month alone (getPageTitle): its parent is the
+      // year. A page title is read with no parent beside it.
+      const title = `${monthName} ${year}`;
       return {
-        title: monthName,
-        description: `Words from ${monthName} ${year}.`,
+        title,
+        description: `Words from ${title}.`,
         category: 'pages' as const,
-        secondaryText: year,
+        secondaryText: 'Words in',
       };
     }
   }

@@ -143,10 +143,10 @@ describe('page-metadata-utils', () => {
     it('returns metadata for dynamic month pages', () => {
       const metadata = getPageMetadata('/browse/2024/january', mockWords);
       expect(metadata).toEqual({
-        title: 'January',
+        title: 'January 2024',
         description: 'Words from January 2024.',
         category: 'pages',
-        secondaryText: '2024',
+        secondaryText: 'Words in',
       });
     });
 

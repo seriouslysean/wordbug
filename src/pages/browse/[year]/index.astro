@@ -10,6 +10,7 @@ import { getMonthNameFromDate } from '#utils/date-utils';
 import { getPageMetadata } from '#astro-utils/page-metadata';
 import { STRUCTURED_DATA_TYPE } from '#astro-utils/schema-utils';
 import { getMonthUrl } from '#astro-utils/url-utils';
+import { getWordLength } from '#utils/text-utils';
 import { getWordStats } from '#utils/word-stats-utils';
 import { t, tp } from '#utils/i18n-utils';
 import {
@@ -36,8 +37,8 @@ const monthGroups = groupWordsByMonth(year, words);
 const yearStats = getWordStats(words);
 const summaryCountItems = [{ label: t('stats.total_words'), value: words.length }];
 const summaryWordItems = [
-  ...(yearStats.longest ? [{ label: tp('stats.longest', yearStats.longest.word.length), value: yearStats.longest }] : []),
-  ...(yearStats.shortest ? [{ label: tp('stats.shortest', yearStats.shortest.word.length), value: yearStats.shortest }] : []),
+  ...(yearStats.longest ? [{ label: tp('stats.longest', getWordLength(yearStats.longest.word)), value: yearStats.longest }] : []),
+  ...(yearStats.shortest ? [{ label: tp('stats.shortest', getWordLength(yearStats.shortest.word)), value: yearStats.shortest }] : []),
 ];
 ---
 

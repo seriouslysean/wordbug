@@ -23,11 +23,28 @@ export const flattenErrors = (error: unknown): unknown[] =>
   error instanceof AggregateError ? error.errors.flatMap(flattenErrors) : [error];
 
 /**
- * Convert any string to a URL-safe slug
- * @param str - String to convert to slug format
- * @returns URL-safe slug (lowercase, hyphenated, alphanumeric)
+ * Letters Unicode does not take apart into a plain letter and a mark, spelled
+ * as CLDR's Latin-ASCII transform spells them:
+ * https://github.com/unicode-org/cldr/blob/main/common/transforms/Latin-ASCII.xml
  */
-export const slugify = (str: string): string => {
+const PLAIN_SPELLINGS: Readonly<Record<string, string>> = {
+  ß: 'ss',
+  æ: 'ae',
+  œ: 'oe',
+  ø: 'o',
+  đ: 'd',
+  ð: 'd',
+  þ: 'th',
+  ł: 'l',
+  ı: 'i',
+};
+
+/**
+ * The slug of a string's ASCII characters alone: an accented letter is left
+ * out, not spelled plain. It gives the address a word had while addresses were
+ * built this way (getWordRedirects). Every address comes from slugify().
+ */
+export const asciiSlug = (str: string): string => {
   return str
     .toLowerCase()
     .replaceAll(/[^\w\s-]/g, '')
@@ -35,6 +52,21 @@ export const slugify = (str: string): string => {
     .replaceAll(/-+/g, '-')
     .replaceAll(/^-|-$/g, '');
 };
+
+/**
+ * Convert any string to a URL-safe slug. An accented letter becomes its plain
+ * letter ("café" is "cafe"): canonical decomposition splits the mark off, and
+ * the few letters it leaves whole are in PLAIN_SPELLINGS.
+ * @param str - String to convert to slug format
+ * @returns URL-safe slug (lowercase, hyphenated, alphanumeric)
+ */
+export const slugify = (str: string): string => asciiSlug(
+  str
+    .toLowerCase()
+    .normalize('NFD')
+    .replaceAll(/\p{M}/gu, '')
+    .replaceAll(/[^\p{ASCII}]/gu, character => PLAIN_SPELLINGS[character] ?? character),
+);
 
 /**
  * Collapse every run of whitespace, line breaks included, into one space and
@@ -65,6 +97,7 @@ export {
   isAllVowels,
   isAllConsonants,
   isPalindrome,
+  getWordLength,
   getVowelCount,
   getConsonantCount,
   startsWithVowel,
@@ -72,16 +105,10 @@ export {
 } from '#utils/text-pattern-utils';
 
 /**
- * Count syllables in English word using modern heuristic algorithm
- * Based on vowel groups with linguistic rule adjustments
- * @param word - Word to analyze
- * @returns Estimated syllable count (minimum 1 for non-empty words)
+ * Estimate the syllables of one English word by its vowel groups, with
+ * adjustments for common silent endings.
  */
-export const countSyllables = (word: string): number => {
-  if (!word) {
-    return 0;
-  }
-
+const countWordSyllables = (word: string): number => {
   const clean = word.toLowerCase().replaceAll(/[^a-z]/g, '');
   if (!clean) {
     return 0;
@@ -110,3 +137,12 @@ export const countSyllables = (word: string): number => {
 
   return adjustments.reduce((count, adjust) => adjust(count), baseCount);
 };
+
+/**
+ * Estimate the syllables of an entry, word by word: "ice cream" read as one
+ * word joins vowels that are not said together and hides a silent ending.
+ * @param word - Word or phrase to analyze
+ * @returns Estimated syllable count (minimum 1 for each word with a letter)
+ */
+export const countSyllables = (word: string): number =>
+  word ? word.split(/[\s-]+/).reduce((total, part) => total + countWordSyllables(part), 0) : 0;

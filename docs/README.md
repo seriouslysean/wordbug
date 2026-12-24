@@ -193,9 +193,11 @@ npm run build         # Verify build succeeds
 npm run test:e2e      # Playwright against the built site (run the build first)
 ```
 
-**Pre-commit hooks automatically run:**
-- Linting (with auto-fix)
-- Tests for changed files only
+There is no pre-commit hook. The pre-push hook runs `scripts/check`, the same checks CI runs, once you turn it on in your clone (it needs [actionlint](https://github.com/rhysd/actionlint) and Playwright's Chromium, `npx playwright install chromium`):
+
+```bash
+git config core.hooksPath .githooks
+```
 
 See [Technical Guide - Testing](technical.md#testing) for details.
 

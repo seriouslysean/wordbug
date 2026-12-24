@@ -44,7 +44,7 @@ import {
 } from '#astro-utils/word-stats-utils';
 import Heading from '#components/Heading.astro';
 import Layout from '#layouts/Layout.astro';
-import { getConsonantCount, getVowelCount } from '#utils/text-utils';
+import { getConsonantCount, getVowelCount, getWordLength } from '#utils/text-utils';
 import { 
   allWords, 
   availableLengths,
@@ -141,8 +141,8 @@ const streakItems = [
 
 // Word facts items that should render as word links
 const wordFactsWordItems = [
-  ...(wordStats.shortest ? [{ label: tp('stats.shortest', wordStats.shortest.word.length), value: wordStats.shortest }] : []),
-  ...(wordStats.longest ? [{ label: tp('stats.longest', wordStats.longest.word.length), value: wordStats.longest }] : []),
+  ...(wordStats.shortest ? [{ label: tp('stats.shortest', getWordLength(wordStats.shortest.word)), value: wordStats.shortest }] : []),
+  ...(wordStats.longest ? [{ label: tp('stats.longest', getWordLength(wordStats.longest.word)), value: wordStats.longest }] : []),
   ...(leastSyllables ? [{ label: tp('stats.least_syllables', leastSyllablesCount), value: leastSyllables }] : []),
   ...(mostSyllables ? [{ label: tp('stats.most_syllables', mostSyllablesCount), value: mostSyllables }] : []),
   ...(mostVowels ? [{ label: tp('stats.most_vowels', mostVowelsCount), value: mostVowels }] : []),

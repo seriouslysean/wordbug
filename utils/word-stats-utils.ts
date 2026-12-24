@@ -19,6 +19,7 @@ import {
   isAllVowels,
   isAllConsonants,
   isPalindrome,
+  getWordLength,
   getVowelCount,
   getConsonantCount,
 } from '#utils/text-utils';
@@ -254,20 +255,20 @@ export const getWordStats = (words: WordData[]): WordStatsResult => {
 
   return words.reduce((stats, wordData) => {
     const word = wordData.word;
-    const length = word.length;
+    const length = getWordLength(word);
 
-    if (!stats.longest || length > stats.longest.word.length) {
+    if (!stats.longest || length > getWordLength(stats.longest.word)) {
       stats.longest = wordData;
     }
-    if (!stats.shortest || length < stats.shortest.word.length) {
+    if (!stats.shortest || length < getWordLength(stats.shortest.word)) {
       stats.shortest = wordData;
     }
 
     if (isPalindrome(word)) {
-      if (!stats.longestPalindrome || length > stats.longestPalindrome.word.length) {
+      if (!stats.longestPalindrome || length > getWordLength(stats.longestPalindrome.word)) {
         stats.longestPalindrome = wordData;
       }
-      if (!stats.shortestPalindrome || length < stats.shortestPalindrome.word.length) {
+      if (!stats.shortestPalindrome || length < getWordLength(stats.shortestPalindrome.word)) {
         stats.shortestPalindrome = wordData;
       }
     }

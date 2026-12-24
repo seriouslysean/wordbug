@@ -124,6 +124,9 @@ async function onInput(): Promise<void> {
     .filter(entry => entry.word.toLowerCase().startsWith(query))
     .toSorted((a, b) => a.word.toLowerCase().localeCompare(b.word.toLowerCase()))
     .slice(0, 30);
+  // Another call for the same query may have listed its matches while this one
+  // waited for the index
+  results.replaceChildren();
   for (const entry of matches) {
     const item = document.createElement('li');
     const link = document.createElement('a');

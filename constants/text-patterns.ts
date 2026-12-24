@@ -63,6 +63,9 @@ export const TEXT_PATTERNS = {
   ALL_VOWELS: /^[aeiou]+$/i,
   ALL_CONSONANTS: /^[^aeiou]+$/i,
   LETTER_ONLY: /^[a-z]$/i,
+  // What a word's length counts. A letter's accent is not counted beside it,
+  // stored as one character with it or as a mark of its own.
+  LETTERS_AND_DIGITS: /[\p{L}\p{Nd}]/gu,
 
   // Repetition patterns
   // Letters in either case: "Aardvark" has a double letter, "catch-22" has none

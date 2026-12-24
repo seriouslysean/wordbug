@@ -78,7 +78,7 @@ Why? CLI tools run as plain Node.js. If any file in their import chain pulls in 
 ```typescript
 // utils/word-data-utils.ts — Pure function, works everywhere
 export const getWordsByLength = (length: number, words: WordData[]): WordData[] =>
-  words.filter(word => word.word.length === length);
+  words.filter(word => getWordLength(word.word) === length);
 
 // src/utils/word-data-utils.ts — Thin Astro wrapper, adds cached collection
 import { getWordsByLength as pure } from '#utils/word-data-utils';

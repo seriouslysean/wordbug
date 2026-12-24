@@ -20,11 +20,11 @@ src/
   components/                    # Reusable Astro components
   layouts/                       # Page layout templates
   pages/                         # Route definitions
-  utils/                         # Astro-specific utilities (10 files)
+  utils/                         # Astro-specific utilities
   styles/                        # CSS files
   assets/                        # Static assets
 
-utils/                           # Pure Node.js utilities (29 files)
+utils/                           # Pure Node.js utilities
   adapter-utils.ts               # Shared adapter helpers (POS, definition builders, canonical guard, HTTP)
   attribution-utils.ts           # Which dictionaries a site owes credit, and which licence a word page names
   breadcrumb-utils.ts            # Breadcrumb navigation logic
@@ -42,6 +42,7 @@ utils/                           # Pure Node.js utilities (29 files)
   stored-word-validation.ts      # Canonical stored-word shape guards
   word-data-normalizer.ts        # Offline legacy-record normalization
   word-data-utils.ts             # Displayability rule, word filtering (by year, length, letter, etc.)
+  word-addresses.ts              # One address per word, redirects from the addresses accented words had
   word-stats-utils.ts            # Statistics calculation algorithms
   word-validation.ts             # Client-safe words.json index guard
 
@@ -260,10 +261,16 @@ Words load via Astro Content Collections at build time. `src/content.config.ts` 
 ```typescript
 export const collections = {
   words: defineCollection({
-    loader: glob({ pattern: '**/*.json', base: __WORD_DATA_PATH__ })
+    loader: glob({
+      pattern: '**/*.json',
+      base: __WORD_DATA_PATH__,
+      generateId: ({ entry }) => entry,
+    })
   })
 };
 ```
+
+An entry's ID is its file's path. Astro's own ID drops the extension and a closing `/index`, so it was the same for `2025/a.json` and `2025/a/index.json`, and one of the two words was lost.
 
 The CLI tools read the same files. `listWordFilePaths()` in `tools/word-file-paths.ts` applies the loader's rule (every `.json` file at any depth under the words directory, no file or directory whose name starts with a dot, symbolic links followed), and `getWordFiles()` (add-word, generate-images, regenerate-all-words) and normalize-word-data both list the corpus through it, so the tools agree with each other and with the build on which files hold a word. Each word's date is the one its record stores, as the build reads it, never the file name: `getWordFiles()` reports a file with no valid `date` as a failure, and regenerate-all-words holds the record it is about to write to `isWordData` and refuses an invalid one, leaving the file as it was. One difference is deliberate: the loader lists a directory that a link also points to under both paths, and the tools list it once, under the path that sorts first, so no word is processed twice. A directory that cannot be listed is a failure, not an empty one. add-word writes `{year}/{YYYYMMDD}.json`; a word file placed anywhere else under the words directory is still built and still read. add-word scans the corpus once and answers its date, word and slug checks from that scan: a date is taken when any file stores it, and `--overwrite` replaces that file where it is.
 
@@ -298,7 +305,7 @@ All user-facing strings go through `locales/en.json`. The `t(key)` function from
 
 Everything that shows, counts, groups or accepts definitions goes through it: the word page senses (`getWordSenses`), the primary definition used for meta descriptions, RSS and JSON-LD (`findValidDefinition`) and for the source link (`getWordDetails`), the part-of-speech browse pages (`getAvailablePartsOfSpeech`, `getWordsByPartOfSpeech`, `groupWordsByPartOfSpeech`), the parts-of-speech stat, which counts those groups (`getPartOfSpeechStats`), and add-time acceptance (`isValidDictionaryData`, checked by `fetchWithFallback` on every adapter's answer, so the tools only ever receive usable definitions). A record with text but no part of speech is refused at add time because no page could display it; a `label` (see Dictionary Adapters) is not a part of speech.
 
-A lookup also returns compound and derived entries with the headword: "happy hour", a noun, comes back with "happy", and "read", a verb, with "reading". `getWordDefinitions()` in the same file is the one rule for which displayable definitions are a word's own: those whose `id` is the headword, homographs included, and those with no `id`. The two are compared by slug, so "ice-cream" is "ice cream"; the slug also drops the hyphen that marks an affix, and Merriam-Webster returns "the-" (god), "-an" and "-a-" with "the", "an" and "a", so an entry is the word's own only when it is an affix exactly when the word is ("-ness" keeps "-ness"). The rule needs no adapter: in the canonical contract `id` is the headword of the definition's entry whichever dictionary it came from, and an adapter whose partner has no such thing leaves it out (see Dictionary Adapters). It picks out the word's own entries first and applies displayability to them alone: the abbreviation half of that rule compares the entries of one headword, so, in a constructed example, the adjective "AC/DC" does not hide "AC", the only definition "ac" has. When none is the word's own ("indices" is stored under "index"), the first displayable definition stands in for it, so a word keeps one definition and its part of speech; the word page shows that definition without examples. The word page senses and the part-of-speech groups, browse pages and stat all read this rule, so a word is never listed under a part of speech its own page does not show. The related-words cell on a word page takes its part of speech from the first of those senses, so it names a group the word is in. The primary definition (`findValidDefinition`, `getWordDetails`) is the first of those own definitions, which is the first sense the page shows: the meta description, the RSS item, JSON-LD and the source link prefer the word's own entry over a compound listed first. If no own entry is displayable, the stand-in can itself be a compound. `primaryPartOfSpeech()` in `tools/utils.ts` reads it as well, so the WordNet relations fetched when a word is added follow the part of speech its page opens with. For an abbreviation-only word this yields `abbreviation`, which has no WordNet grammatical mapping, so relations are fetched without a part-of-speech focus. Add-time acceptance alone uses displayability without this rule: one displayable definition is enough, whichever entry it belongs to, because it can stand in.
+A lookup also returns compound and derived entries with the headword: "happy hour", a noun, comes back with "happy", and "read", a verb, with "reading". `getWordDefinitions()` in the same file is the one rule for which displayable definitions are a word's own: those whose `id` is the headword, homographs included, and those with no `id`. The two are compared by their letters and digits (`headwordKey()`), so "ice-cream" is "ice cream". An accented letter counts as itself, whichever way the accent is stored, so the entry "résumé" is not one of "resume", nor "râle" one of "rôle". The key also drops the hyphen that marks an affix, and Merriam-Webster returns "the-" (god), "-an" and "-a-" with "the", "an" and "a", so an entry is the word's own only when it is an affix exactly when the word is ("-ness" keeps "-ness"). The rule needs no adapter: in the canonical contract `id` is the headword of the definition's entry whichever dictionary it came from, and an adapter whose partner has no such thing leaves it out (see Dictionary Adapters). It picks out the word's own entries first and applies displayability to them alone: the abbreviation half of that rule compares the entries of one headword, so, in a constructed example, the adjective "AC/DC" does not hide "AC", the only definition "ac" has. When none is the word's own ("indices" is stored under "index"), the first displayable definition stands in for it, so a word keeps one definition and its part of speech; the word page shows that definition without examples. The word page senses and the part-of-speech groups, browse pages and stat all read this rule, so a word is never listed under a part of speech its own page does not show. The related-words cell on a word page takes its part of speech from the first of those senses, so it names a group the word is in. The primary definition (`findValidDefinition`, `getWordDetails`) is the first of those own definitions, which is the first sense the page shows: the meta description, the RSS item, JSON-LD and the source link prefer the word's own entry over a compound listed first. If no own entry is displayable, the stand-in can itself be a compound. `primaryPartOfSpeech()` in `tools/utils.ts` reads it as well, so the WordNet relations fetched when a word is added follow the part of speech its page opens with. For an abbreviation-only word this yields `abbreviation`, which has no WordNet grammatical mapping, so relations are fetched without a part-of-speech focus. Add-time acceptance alone uses displayability without this rule: one displayable definition is enough, whichever entry it belongs to, because it can stand in.
 
 ### Rendering Definitions
 
@@ -384,7 +391,7 @@ npm keeps any flag written before a bare `--` for itself, so a tool's flags alwa
 
 ### `add-word.ts`
 
-Adds a word with dictionary validation and duplicate detection. A word page's URL is `/word/<slug>/`, and `slugify()` keeps only ASCII letters, digits, underscores and hyphens, so add-word refuses a word whose slug is empty (`&`, `日本`: the page would be `/word/` itself) and a word whose slug a different stored word already has (`can't` beside `cant`: both would be `/word/cant/`). Only a new word is checked: the build and regenerate-all-words, which keeps each word's text, read stored words as they are. It does not render the social card: the Add Word workflow runs the complete image generation afterwards (see Image Generation).
+Adds a word with dictionary validation and duplicate detection. A word page's URL is `/word/<slug>/`, and `slugify()` spells an accented letter plain (`sacré bleu` is `/word/sacre-bleu/`; see Accented Letters) and keeps only ASCII letters, digits, underscores and hyphens, so add-word refuses a word whose slug is empty (`&`, `日本`: the page would be `/word/` itself) and a word whose slug a different stored word already has (`can't` beside `cant`: both would be `/word/cant/`; `résumé` beside `resume`: both would be `/word/resume/`). The build checks the stored words for the second case (`assertOneWordPerAddress()` in `utils/word-addresses.ts`) and stops with both words and their dates, since Astro would publish one of the two pages and only warn about the other. regenerate-all-words, which keeps each word's text, reads stored words as they are. It does not render the social card: the Add Word workflow runs the complete image generation afterwards (see Image Generation).
 
 A word is lowercased before it is looked up and stored, unless `--preserve-case` (the workflow's `preserve_case` box) is given. An entry a dictionary spells with a capital needs it: Wiktionary's titles are case-sensitive, so `Japan` or `Amblypygi` is found and `japan` or `amblypygi` is not, and without the flag such a word is reported as not found.
 
@@ -414,7 +421,7 @@ A bulk run reads the corpus once. A word file that cannot be read, or is not val
 
 ### `regenerate-all-words.ts`
 
-Batch refresh of word data from the dictionary API. Supports dry-run mode and rate limiting. A word file it cannot read (not JSON, or no `word` string) counts as a failure, in a dry run too, so the exit code says whether every stored word was covered. Run without `--force` or `--dry-run` it only asks for `--force` and exits 0, unless the words directory is missing or a file in it cannot be read: that exits 1 before the confirmation, which would otherwise count only the words it could see. `--force` re-sources every word through the configured adapter chain (the `adapter` field follows); pronunciation audio and etymology come only from Merriam-Webster, so run it via `tool:local` with `MERRIAM_WEBSTER_API_KEY` in `.env` to backfill them. A refresh never changes which dictionary a record is from: the fallback answers whenever the primary fails for any reason (a rate limit, an outage, a timeout), so when the adapter that answers is not the one the record stores, the record is kept as it was and the word counts as a failure. A word written by hand (`adapter: "manual"`) is never looked up: it is skipped, counted as `skipped` in the summary, and is not a failure, so a run whose only non-successes are skips exits 0; `--adapter manual` is refused at warn, exit 1, since there is no dictionary to re-source it from. `--adapter <name>` is how a record changes dictionary: it limits the run, and its dry run, to the records whose stored `adapter` is `<name>`, compared as written, and lets each be answered by whichever adapter in the chain has it. The name need not be an adapter this version still has, which is how a site replaces the words a removed dictionary supplied (Dictionary Credit, below). A name no record stores (`Merriam-Webster`, a mistyped one, or one a finished re-source left none of) is refused at warn with the stored adapters listed, exit 1, in a dry run too. A word keeps its date, its case and `preserveCase`. Stored enrichment is carried over only when the dictionary that answers is the one that wrote the record, so a pronunciation one dictionary supplied is never kept under another's name; WordNet relations are looked up again either way. A word no adapter in the chain has keeps its file untouched and makes the run exit 1.
+Batch refresh of word data from the dictionary API. Supports dry-run mode and rate limiting. A word file it cannot read (not JSON, or no `word` string) counts as a failure, in a dry run too, so the exit code says whether every stored word was covered. Run with no arguments it prints its help and exits 0. With other valid options but neither `--force` nor `--dry-run` it only asks for `--force` and exits 0, unless the words directory is missing or a file in it cannot be read: that exits 1 before the confirmation, which would otherwise count only the words it could see. `--force` re-sources every word through the configured adapter chain (the `adapter` field follows); pronunciation audio and etymology come only from Merriam-Webster, so run it via `tool:local` with `MERRIAM_WEBSTER_API_KEY` in `.env` to backfill them. A refresh never changes which dictionary a record is from: the fallback answers whenever the primary fails for any reason (a rate limit, an outage, a timeout), so when the adapter that answers is not the one the record stores, the record is kept as it was and the word counts as a failure. A word written by hand (`adapter: "manual"`) is never looked up: it is skipped, counted as `skipped` in the summary, and is not a failure, so a run whose only non-successes are skips exits 0; `--adapter manual` is refused at warn, exit 1, since there is no dictionary to re-source it from. `--adapter <name>` is how a record changes dictionary: it limits the run, and its dry run, to the records whose stored `adapter` is `<name>`, compared as written, and lets each be answered by whichever adapter in the chain has it. The name need not be an adapter this version still has, which is how a site replaces the words a removed dictionary supplied (Dictionary Credit, below). A name no record stores (`Merriam-Webster`, a mistyped one, or one a finished re-source left none of) is refused at warn with the stored adapters listed, exit 1, in a dry run too. A word keeps its date, its case and `preserveCase`. Stored enrichment is carried over only when the dictionary that answers is the one that wrote the record, so a pronunciation one dictionary supplied is never kept under another's name; WordNet relations are looked up again either way. A word no adapter in the chain has keeps its file untouched and makes the run exit 1.
 
 ## Dictionary Credit
 
@@ -494,6 +501,12 @@ Through 3.26 the site linked the slashless form everywhere (`trailingSlash: 'nev
 - `og:url` is "The canonical URL of your object that will be used as its permanent ID in the graph", and the protocol lists it among "The four required properties for every page" ([Open Graph protocol, Basic Metadata](https://ogp.me/#metadata)). Leaving it out departs from that list on purpose: the page has no permanent URL, and the one it gave was wrong. What a consumer does with a page that has no `og:url` was not tested.
 
 **Feed item identity.** A reader keys a feed item by its `<guid>`. `@astrojs/rss` writes the guid from the item's `<link>` and its item schema has no guid field, so when the links gained the slash in 3.27.0 the guids would have changed with them and a reader would have shown every item in the feed as new. `src/pages/rss.xml.ts` therefore passes each item a `<guid>` through `customData` holding the slashless URL the item had before. That replaces the generated guid only because of how the package merges the field (`Object.assign` in its `generateRSS`), which its README does not state, so `tests/src/pages/rss.spec.ts` pins the result: one guid per item, the slashless URL. The guid is still a permalink: a host answers it with a redirect to the page. In 3.28, a site with `BASE_PATH=/word` has a one-time guid change because the corrected URL helper restores the base segment that its old, broken item URLs omitted.
+
+### Accented Letters
+
+`slugify()` spells an accented letter as its plain letter: é is e, and ü is u, not ue. It takes the letter apart by Unicode's canonical decomposition (NFD) and drops the mark. The letters that decomposition leaves whole are spelled as CLDR's [Latin-ASCII transform](https://github.com/unicode-org/cldr/blob/main/common/transforms/Latin-ASCII.xml) spells them: ß is ss, æ is ae, œ is oe, ø is o, đ and ð are d, þ is th, ł is l and ı is i. Any other letter outside ASCII is dropped.
+
+Through 3.31 an accented letter was dropped as well, and `sacré bleu` was at `/word/sacr-bleu/`. `getWordRedirects()` in `utils/word-addresses.ts` works out that address for each word that has such a letter, and `astro.config.ts` hands the list to Astro's [`redirects`](https://docs.astro.build/en/reference/configuration-reference/#redirects), so each site redirects its own words and there is no list to keep. A static build writes each one as a page that refreshes to the new address, names it as canonical, is `noindex` and stays out of the sitemap. The rule has no cut-off date, so a word added later gets the same page at an address it never had, unless an older word had it: of two words with one old address (`rôle` and `râle` were both `/word/rle/`), the older keeps it. An address that is another word's own page now stays that word's. The list is made when Astro reads its config, so a word added while the dev server runs changes the redirects only after a restart: an accented one has none until then, and one at another word's old address is redirected until then.
 
 ### Route Structure
 
@@ -606,6 +619,7 @@ All statistics computed at build time from `allWords`:
 
 - **Letter patterns**: Palindromes, double/triple letters, alphabetical sequences, same start/end
 - **All consonants**: a word with at least one consonant and no vowel (a, e, i, o, u). Only a vowel disqualifies it, so punctuation does not: `pb&j` and `tsk-tsk` count, and `42`, which has no consonant, does not
+- **Length**: the letters and digits of an entry, an accented letter once (`getWordLength` in `utils/text-pattern-utils.ts`), so `ice cream` is 8 and `pb&j` is 3. The length pages, the longest and shortest words and every label that names a length read it
 - **Word endings**: Common suffixes (-ed, -ing, -ly, -ness, -ful, -less)
 - **Letter analysis**: Most/least common letters (ranked by the number of words containing the letter, case-insensitive, not by total occurrences; `getLetterStats` is the single definition for the stat, its page, and its metadata), vowel/consonant ratios
 - **Streaks**: Current and longest consecutive word streaks
@@ -651,6 +665,7 @@ The key question for each test: what is the minimum layer that can verify this?
 | What | Why |
 |------|-----|
 | Navigation flows (click link, page loads) | Route resolution only works against built output |
+| A word's former address leads to its page | The redirect is a page the build writes and the browser follows |
 | An internal link is served with no redirect, at the URL its canonical names | Only a served build shows whether the href a page prints is the URL the page is served at |
 | 404 handling | HTTP status codes require a running server |
 | Meta tags exist in rendered HTML | Verifies build pipeline assembled components correctly |
@@ -695,7 +710,7 @@ Excluded from Vitest coverage: build-time utilities (`static-file-utils.ts`, `st
 E2E tests run against the built site via `npm run test:e2e` (requires `npm run build` first). Playwright starts its own foreground `astro preview --ignore-lock` on port 4517 (`PORT` in `playwright.config.ts`, `reuseExistingServer: false`), so the run always serves the current `dist/` and never reuses a server on Astro's default 4321. `E2E_PORT` moves it for a second run on the same machine: `E2E_PORT=4518 npm run test:e2e`. They verify build assembly — that the pipeline correctly assembled components into working pages — not logic (which unit and component tests cover). Five spec files organized by concern:
 
 - **`navigation.spec.ts`** — User journeys: discover a word and navigate between words, browse by year, footer section links, 404 handling
-- **`seo.spec.ts`** — Build output wiring: meta tags present (description, canonical, OpenGraph, Twitter), an internal link served without a redirect at the URL its canonical names, no canonical link, `og:url` or breadcrumb JSON-LD on the 404 page, JSON-LD parseable, RSS and sitemap discoverable, the view transition opt-in inline in `<head>` on each page family
+- **`seo.spec.ts`** — Build output wiring: meta tags present (description, canonical, OpenGraph, Twitter), an internal link served without a redirect at the URL its canonical names, the former address of an accented word leading to its page, no canonical link, `og:url` or breadcrumb JSON-LD on the 404 page, JSON-LD parseable, RSS and sitemap discoverable, the view transition opt-in inline in `<head>` on each page family
 - **`accessibility.spec.ts`** — Structural a11y: skip-to-content keyboard flow, document language and viewport, image alt text, link accessible text, heading outline and named nav landmarks
 - **`search.spec.ts`** — Header search: opens from the icon, filters by starts-with, navigates to a result
 - **`stats.spec.ts`** — `/stats` visualizations: heatmap and connections graph present and navigable, no horizontal scroll
@@ -734,7 +749,7 @@ The browser side has the mirror-image rule. Bundled `<script>` blocks import a f
 
 ## Linting
 
-[oxlint](https://oxc.rs/docs/guide/usage/linter) is the only linter of the code; `.oxlintrc.json` is its whole configuration. `npm run lint` and the `lint` job of the CI workflow both read it, so a rule or option set there applies to both. The workflow files have a linter of their own: CI's `actionlint` job runs actionlint on `.github/workflows/` in CI only (see CI Workflows under Testing); `npm run lint` does not run it, but `scripts/check` does.
+[oxlint](https://oxc.rs/docs/guide/usage/linter) is the only linter of the code; `.oxlintrc.json` is its whole configuration. `npm run lint` and the `lint` job of the CI workflow both read it, so a rule or option set there applies to both. The workflow files have a linter of their own: CI's `lint` job runs actionlint on `.github/workflows/` after oxlint (see CI Workflows under Testing), and so does `scripts/check`; `npm run lint` does not.
 
 **Warnings fail.** `options.denyWarnings` makes a warning exit non-zero, and `options.reportUnusedDisableDirectives` reports a disable comment that no longer suppresses anything. A rule's level (`warn` or `error`) only labels the report.
 
@@ -772,12 +787,13 @@ See [AGENTS.md - The Boundary](../AGENTS.md#the-boundary) for the principle and 
 | `sentry-options.ts` | Sentry options pinned to SDK 10 behaviour, shared by the browser, server and CLI inits |
 | `page-metadata-utils.ts` | Page titles and descriptions (cached) |
 | `text-pattern-utils.ts` | Palindrome, double/triple letter detection |
-| `text-utils.ts` | `slugify()`, syllable counting |
+| `text-utils.ts` | `slugify()`, `asciiSlug()`, syllable counting |
 | `url-utils.ts` | Route URL builders |
 | `stored-word-validation.ts` | Canonical stored-word shape guards |
 | `word-data-normalizer.ts` | Offline legacy-record normalization |
 | `attribution-utils.ts` | Dictionary credits and licences read from stored records |
 | `word-data-utils.ts` | Displayability rule, add-time acceptance, word senses and details, word filtering by year/length/letter/pos |
+| `word-addresses.ts` | One address per word, redirects from the addresses accented words had |
 | `word-stats-utils.ts` | Statistics computation |
 | `word-validation.ts` | Client-safe `words.json` index guard |
 

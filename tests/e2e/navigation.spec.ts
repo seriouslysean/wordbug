@@ -97,10 +97,10 @@ test.describe('user journeys', () => {
 		await expect(page).toHaveURL(/\/attributions\/$/);
 
 		// The demo words come from Merriam-Webster and Wiktionary. The logo is
-		// the imported file as built, so its request must succeed, not only its tag
+		// the imported file as built, so its request must succeed, not only its tag, and may still be running
 		const logo = page.locator('#merriam-webster img');
 		await expect(logo).toBeVisible();
-		expect(await logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
+		await expect.poll(() => logo.evaluate((img: HTMLImageElement) => img.complete && img.naturalWidth > 0)).toBe(true);
 		await expect(page.locator('#wiktionary a[rel~="license"]')).toBeVisible();
 	});
 
@@ -157,6 +157,21 @@ test.describe('user journeys', () => {
 		expect(page.url()).not.toBe(originUrl);
 		await expect(page.locator('#word-title')).toBeVisible();
 		await expect(page.locator('.word-senses')).toBeVisible();
+	});
+
+	test('the length link of a phrase opens a page that lists the phrase', async ({ page }) => {
+		// The word list holds every entry, so a phrase is found without its URL
+		await page.goto('/word/');
+		const phrase = page.locator('main a.word-link')
+			.filter({ has: page.locator('.word-link__word', { hasText: /\w \w/ }) })
+			.first();
+		const phraseUrl = await phrase.getAttribute('href');
+		await phrase.click();
+		await expect(page.locator('#word-title')).toBeVisible();
+
+		await page.locator('.word-context a[href^="/browse/length/"]').click();
+
+		await expect(page.locator(`main a.word-link[href="${phraseUrl}"]`)).toBeVisible();
 	});
 
 	test('word page surfaces the senses slider and meta line', async ({ page }) => {
