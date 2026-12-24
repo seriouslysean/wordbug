@@ -110,9 +110,9 @@ export async function regenerateWordFile(
 
     const { response, adapterName } = await fetchWithFallback(word);
     const stored = readStoredEntry(originalPath);
-    // A refresh must not change where a word comes from behind the owner's
-    // back. The fallback answers whenever the primary fails for any reason (a
-    // rate limit, an outage, a timeout), and written, its answer would turn a
+    // A refresh must not quietly change where a word comes from. The fallback
+    // answers whenever the primary fails for any reason (a rate limit, an
+    // outage, a timeout), and written, its answer would turn a
     // Merriam-Webster record into a Wiktionary one and lose the pronunciation,
     // audio and etymology with it. So the stored record stays and the word
     // counts as failed, unless changing dictionary is what the run is for.

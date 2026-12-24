@@ -1,6 +1,6 @@
 # occasional-wotd
 
-A modern, family-friendly word-of-the-day site generator template for creating occasional vocabulary learning sites.
+A template for a family word-of-the-day website. Add a word for today or any past day, and the site keeps them all.
 
 ```
                 ██     ██  ██████  ██████  ██████
@@ -19,16 +19,14 @@ A modern, family-friendly word-of-the-day site generator template for creating o
 
 ```
 
-A template for creating family word-of-the-day sites that provides a foundation for showcasing interesting words and serving as a historical reference.
-
 ## Features
 
-- **Rich Word Data**: Multi-adapter dictionary support (Merriam-Webster, Wiktionary) with automatic fallback, credited on an Attributions page
-- **Smart Statistics**: Letter patterns, word endings, reading streaks, and linguistic analysis
-- **Social Images**: Automated generation of beautiful, shareable word graphics
-- **Lightning Fast**: Static site generation with Astro for optimal performance
-- **Customizable**: Environment-based theming and multi-source data support
-- **Accessible**: WCAG compliant with keyboard navigation and screen reader support
+- **Definitions**: from Merriam-Webster or Wiktionary. When one fails, the next is asked. An Attributions page credits them
+- **Statistics**: letter patterns, word endings and streaks of days with a word
+- **Share cards**: a picture of each word for social media, made by a command
+- **Your settings**: title, colors and dictionaries are environment variables
+- **Accessible**: works with the keyboard, and pictures and links have text for screen readers
+- **Static**: built with Astro. Any web host that serves a folder's `index.html` will do
 
 ## Quick Start
 
