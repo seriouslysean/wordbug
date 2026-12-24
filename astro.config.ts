@@ -1,5 +1,5 @@
 import { execSync } from 'node:child_process';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
 import type { AstroIntegration } from 'astro';
@@ -8,8 +8,12 @@ import sentry from '@sentry/astro';
 import { defineConfig, envField } from 'astro/config';
 
 import pkg from './package.json' with { type: 'json' };
+import { createPaths } from '#config/paths';
+import { listWordFilePaths } from '#tools/word-file-paths';
 import { isHexColor } from '#utils/color-utils';
 import { getCodeHash } from '#utils/code-hash';
+import { parseWordData } from '#utils/stored-word-validation';
+import { getWordRedirects } from '#utils/word-addresses';
 
 const colorFields = {
   COLOR_PRIMARY: { default: '#9a3412' },
@@ -100,6 +104,11 @@ if (basePathSetting) {
 
 const site = process.env.SITE_URL;
 const base = process.env.BASE_PATH;
+// Read from the files: Astro takes its redirects from the config, before there
+// is a content collection to ask. createPaths() is called here, not read as
+// `paths`, because SOURCE_DIR may have come from the .env loaded above.
+const storedWords = listWordFilePaths(createPaths().words).files
+  .map(file => parseWordData(readFileSync(file, 'utf8'), file));
 // Sentry requires DSN to function — match the CLI logger's guard pattern
 const sentryEnabled = process.env.SENTRY_ENABLED === 'true' && !!process.env.SENTRY_DSN;
 if (process.env.SENTRY_ENABLED === 'true' && !process.env.SENTRY_DSN) {
@@ -139,6 +148,7 @@ export default defineConfig({
   // https://docs.astro.build/en/reference/configuration-reference/#buildformat
   trailingSlash: 'always',
   build: { format: 'directory' },
+  redirects: getWordRedirects(storedWords, base ?? '/'),
   // v7 changes the compressHTML default from `true` to `'jsx'` (collapses
   // whitespace between inline elements). Pin the v6 behavior to keep build
   // output byte-stable across the upgrade.

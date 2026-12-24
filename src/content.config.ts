@@ -47,6 +47,10 @@ export const collections = {
     loader: glob({
       pattern: '**/*.json',
       base: __WORD_DATA_PATH__,
+      // A file is one word. Astro's own ID drops the extension and a closing
+      // `/index`, so `2025/a.json` and `2025/a/index.json` had one ID and one
+      // of the two words was gone.
+      generateId: ({ entry }) => entry,
     }),
     schema: z.object({
       word: z.string().refine(word => word.trim().length > 0, 'Word must not be empty'),

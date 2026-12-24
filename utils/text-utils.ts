@@ -23,11 +23,28 @@ export const flattenErrors = (error: unknown): unknown[] =>
   error instanceof AggregateError ? error.errors.flatMap(flattenErrors) : [error];
 
 /**
- * Convert any string to a URL-safe slug
- * @param str - String to convert to slug format
- * @returns URL-safe slug (lowercase, hyphenated, alphanumeric)
+ * Letters Unicode does not take apart into a plain letter and a mark, spelled
+ * as CLDR's Latin-ASCII transform spells them:
+ * https://github.com/unicode-org/cldr/blob/main/common/transforms/Latin-ASCII.xml
  */
-export const slugify = (str: string): string => {
+const PLAIN_SPELLINGS: Readonly<Record<string, string>> = {
+  ß: 'ss',
+  æ: 'ae',
+  œ: 'oe',
+  ø: 'o',
+  đ: 'd',
+  ð: 'd',
+  þ: 'th',
+  ł: 'l',
+  ı: 'i',
+};
+
+/**
+ * The slug of a string's ASCII characters alone: an accented letter is left
+ * out, not spelled plain. It gives the address a word had while addresses were
+ * built this way (getWordRedirects). Every address comes from slugify().
+ */
+export const asciiSlug = (str: string): string => {
   return str
     .toLowerCase()
     .replaceAll(/[^\w\s-]/g, '')
@@ -35,6 +52,21 @@ export const slugify = (str: string): string => {
     .replaceAll(/-+/g, '-')
     .replaceAll(/^-|-$/g, '');
 };
+
+/**
+ * Convert any string to a URL-safe slug. An accented letter becomes its plain
+ * letter ("café" is "cafe"): canonical decomposition splits the mark off, and
+ * the few letters it leaves whole are in PLAIN_SPELLINGS.
+ * @param str - String to convert to slug format
+ * @returns URL-safe slug (lowercase, hyphenated, alphanumeric)
+ */
+export const slugify = (str: string): string => asciiSlug(
+  str
+    .toLowerCase()
+    .normalize('NFD')
+    .replaceAll(/\p{M}/gu, '')
+    .replaceAll(/[^\p{ASCII}]/gu, character => PLAIN_SPELLINGS[character] ?? character),
+);
 
 /**
  * Collapse every run of whitespace, line breaks included, into one space and

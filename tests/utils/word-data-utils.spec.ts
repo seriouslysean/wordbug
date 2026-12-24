@@ -1094,6 +1094,23 @@ describe('word-page surfacing helpers (utils/word-data-utils)', () => {
     });
 
     it.each([
+      ['none, beside accents stored as one character', 'r\u00e9sum\u00e9', 'r\u00e9sum\u00e9', 'resume'],
+      ['none, beside accents stored as a letter and a mark', 're\u0301sume\u0301', 'r\u00e9sum\u00e9', 'resume'],
+      ['others', 'ro\u0302le', 'r\u00f4le', 'r\u00e2le'],
+    ])('leaves out an entry whose accents are %s', (_accents, headword, ownId, otherId) => {
+      const word: WordData = {
+        word: headword,
+        date: '20250101',
+        adapter: 'merriam-webster',
+        data: [
+          { id: otherId, partOfSpeech: 'verb', text: 'the meaning of another word' },
+          { id: ownId, partOfSpeech: 'noun', text: 'the meaning of this one' },
+        ],
+      };
+      expect(getWordSenses(word).map(sense => sense.partOfSpeech)).toEqual(['noun']);
+    });
+
+    it.each([
       ['a non-breaking hyphen', '\u2011ness'],
       ['a typographic hyphen', '\u2010ness'],
     ])('reads %s as the hyphen of an affix', (_kind, headword) => {

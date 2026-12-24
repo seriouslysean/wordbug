@@ -61,6 +61,27 @@ describe('utils', () => {
       expect(slugify('word-2024')).toBe('word-2024');
       expect(slugify('hello_world 123')).toBe('hello_world-123');
     });
+
+    // The second is the first as a decomposing keyboard or file system spells it
+    it.each([
+      ['sacr\u00e9 bleu', 'sacre-bleu'],
+      ['sacre\u0301 bleu', 'sacre-bleu'],
+    ])('spells the accented letter of %s plain', (word, slug) => {
+      expect(slugify(word)).toBe(slug);
+    });
+
+    // Unicode has no plain letter and mark to take these apart into
+    it.each([
+      ['Stra\u00dfe', 'strasse'],
+      ['\u00c6r\u00f8sk\u00f8bing', 'aeroskobing'],
+      ['\u0152uvre', 'oeuvre'],
+      ['\u0110\u00e0n', 'dan'],
+      ['\u00deing\u00f0', 'thingd'],
+      ['z\u0142oty', 'zloty'],
+      ['k\u0131z', 'kiz'],
+    ])('spells %s in plain letters', (word, slug) => {
+      expect(slugify(word)).toBe(slug);
+    });
   });
 
   describe('getUrl', () => {
