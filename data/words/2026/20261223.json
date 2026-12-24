@@ -1,0 +1,54 @@
+{
+    "word": "bulbous",
+    "date": "20261223",
+    "adapter": "merriam-webster",
+    "preserveCase": false,
+    "data": [
+        {
+            "id": "bulbous",
+            "partOfSpeech": "adjective",
+            "text": "having a bulb: growing from or bearing bulbs",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/bulbous",
+            "examples": [
+                "a bulbous nose"
+            ]
+        },
+        {
+            "id": "bulbous",
+            "partOfSpeech": "adjective",
+            "text": "resembling a bulb especially in roundness",
+            "attributionText": "from Merriam-Webster's Collegiate Dictionary",
+            "sourceDictionary": "collegiate",
+            "sourceUrl": "https://www.merriam-webster.com/dictionary/bulbous",
+            "examples": [
+                "a bulbous nose"
+            ]
+        }
+    ],
+    "enrichment": {
+        "pronunciation": "ˈbəl-bəs",
+        "audio": "https://media.merriam-webster.com/audio/prons/en/us/mp3/b/bulbou02.mp3",
+        "synonyms": [
+            "bulblike",
+            "bulb-shaped",
+            "round",
+            "bellied",
+            "bellying",
+            "bulging",
+            "bulgy",
+            "protuberant",
+            "protrusive"
+        ],
+        "related": [
+            "bulb",
+            "protuberance",
+            "bulge",
+            "bump",
+            "protuberate",
+            "roundedness",
+            "bulginess"
+        ]
+    }
+}
