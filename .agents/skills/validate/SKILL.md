@@ -30,7 +30,7 @@ Fix the code, not the test, unless the test's expectation is what changed.
 
 ## Build and E2E specifics
 
-- Where the words live under `data/demo/` and there is no `data/words/` (the upstream template), the build needs the demo dataset named: `SOURCE_DIR=demo npm run build`, as the E2E workflow does. Without it, and with no `.env` setting it, the build stops at `Word not found`. A site repository with its own `data/words/` runs `npm run build` as is.
+- Where the words live under `data/demo/` and there is no `data/words/` (the upstream template), the build needs the demo dataset named: `SOURCE_DIR=demo npm run build`, as the `e2e` job in `.github/workflows/ci.yml` does. Without it, and with no `.env` setting it, the build stops at `Word not found`. A site repository with its own `data/words/` runs `npm run build` as is.
 - Gate 4 must have passed first: Playwright serves the built `dist/` through its own preview server and never reuses a running one.
 - E2E expects the site at the root path. A `dist/` built with `BASE_PATH` set fails selectors for reasons unrelated to the change.
 - If the preview server cannot start, another process holds its port: see Local Development Notes in `docs/agents/backlog.md`.
