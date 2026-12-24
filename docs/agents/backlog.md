@@ -59,9 +59,7 @@ The gaps listed here before are closed: `static-file-utils.ts` and
 branches. Notable in the coverage table as of v3.25.0:
 
 - `src/utils/url-utils.ts` at 34% of functions: the single-expression URL
-  helpers, most of which pages call and no unit test does. The Architecture & Code
-  Quality entry in [features.md](features.md) no longer proposes deleting
-  them.
+  helpers, most of which pages call and no unit test does.
 - `src/utils/static-paths-utils.ts` at 67% of branches and
   `src/utils/static-file-utils.ts` at 78% of lines.
 - `tools/` at 81% of lines since `tools/create-site.ts` was removed. Three entry points are excluded because they run

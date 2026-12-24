@@ -91,13 +91,18 @@ describe('scripts/check', () => {
     ]);
   });
 
-  it('fails and names the step when the own-words build fails', () => {
+  it.each([
+    ['a quick step', 'SOURCE_DIR=unset run lint', 'lint', 'ok   typecheck', 'NOT RUN test'],
+    ['the own-words build', 'SOURCE_DIR= run build', 'build', 'ok   test', 'NOT RUN build-demo'],
+  ])('fails, names the step and starts no slow step after %s failed', (_step, failing, name, ran, notRun) => {
     trackWord();
 
-    const { status, stdout } = check({ FAIL_ON: 'SOURCE_DIR= run build' });
+    const { status, stdout } = check({ FAIL_ON: failing });
 
     expect(status).toBe(1);
-    expect(stdout).toContain('FAIL build\n');
-    expect(stdout).toContain('ok   build-demo');
+    expect(stdout).toMatch(new RegExp(`^FAIL ${name} \\(`, 'm'));
+    expect(stdout).toContain(ran);
+    expect(stdout).toContain(notRun);
+    expect(stdout).toContain('NOT RUN e2e');
   });
 });

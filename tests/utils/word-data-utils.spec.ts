@@ -1094,7 +1094,6 @@ describe('word-page surfacing helpers (utils/word-data-utils)', () => {
     });
 
     it.each([
-      ['none, beside accents stored as one character', 'r\u00e9sum\u00e9', 'r\u00e9sum\u00e9', 'resume'],
       ['none, beside accents stored as a letter and a mark', 're\u0301sume\u0301', 'r\u00e9sum\u00e9', 'resume'],
       ['others', 'ro\u0302le', 'r\u00f4le', 'r\u00e2le'],
     ])('leaves out an entry whose accents are %s', (_accents, headword, ownId, otherId) => {

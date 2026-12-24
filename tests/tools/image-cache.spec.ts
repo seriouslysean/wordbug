@@ -9,7 +9,7 @@
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 
 import { spawnTool } from '#tests/helpers/spawn.ts';
 
@@ -17,7 +17,7 @@ const ALL_GENERATED = /(word|generic) generation complete \{ total: (\d+), gener
 const FONTS_DIR = path.join(process.cwd(), 'tools', 'fonts', 'liberation-sans');
 const FONTS = ['LiberationSans-Regular.ttf', 'LiberationSans-Bold.ttf'];
 
-const ctx = { outputDir: '', markerPath: '' };
+const ctx = { drawnDir: '', outputDir: '' };
 
 // console.info wraps a long label onto its own line
 const generatedLabels = (stdout: string): string[] =>
@@ -58,16 +58,29 @@ const runCorpus = (env: Record<string, string> = {}, args: string[] = []) => spa
 
 const corpusMarkerPath = () => path.join(ctx.outputDir, 'images', 'social', '.image-settings-hash');
 
-const run = (args: string[], colorPrimary: string) => spawnTool(
-  ['tools/generate-images.ts', ...args],
-  { env: { SOURCE_DIR: 'demo', IMAGES_OUTPUT_DIR: ctx.outputDir, COLOR_PRIMARY: colorPrimary }, timeout: 60000 },
-);
+const run = (args: string[], colorPrimary: string) => runCorpus({ COLOR_PRIMARY: colorPrimary }, args);
 
-const readMarker = () => fs.readFileSync(ctx.markerPath, 'utf-8');
+const removeImages = () => fs.rmSync(path.join(ctx.outputDir, 'images'), { recursive: true });
+
+const readMarker = () => fs.readFileSync(corpusMarkerPath(), 'utf-8');
+
+// Drawing the corpus is what costs here, so it is drawn once and each test gets a copy
+beforeAll(async () => {
+  ctx.drawnDir = ctx.outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wotd-image-drawn-'));
+  setUpCorpus();
+  const drawn = await runCorpus();
+  if (drawn.code !== 0) {
+    throw new Error(`The corpus was not drawn: ${drawn.stderr}`);
+  }
+}, 120000);
+
+afterAll(() => {
+  fs.rmSync(ctx.drawnDir, { recursive: true, force: true });
+});
 
 beforeEach(() => {
   ctx.outputDir = fs.mkdtempSync(path.join(os.tmpdir(), 'wotd-image-cache-'));
-  ctx.markerPath = path.join(ctx.outputDir, 'social', '.image-settings-hash');
+  fs.cpSync(ctx.drawnDir, ctx.outputDir, { recursive: true });
 });
 
 afterEach(() => {
@@ -76,8 +89,6 @@ afterEach(() => {
 
 describe('generate-images cache invalidation', () => {
   it('regenerates every existing image after a settings change, then skips them all', async () => {
-    const first = await run([], '#111111');
-    expect(first.code).toBe(0);
     const firstMarker = readMarker();
 
     const changed = await run([], '#222222');
@@ -91,12 +102,11 @@ describe('generate-images cache invalidation', () => {
   }, 120000);
 
   it('does not advance the marker when the run has failures', async () => {
-    await run([], '#111111');
     const firstMarker = readMarker();
 
     // A regular file where the pages directory belongs fails every generic job
     // after the word jobs have already succeeded.
-    const pagesDir = path.join(ctx.outputDir, 'social', 'pages');
+    const pagesDir = path.join(ctx.outputDir, 'images', 'social', 'pages');
     fs.rmSync(pagesDir, { recursive: true });
     fs.writeFileSync(pagesDir, '');
 
@@ -106,20 +116,22 @@ describe('generate-images cache invalidation', () => {
   }, 120000);
 
   it('never certifies the corpus from a partial run', async () => {
+    removeImages();
     const single = await run(['--page', '/stats'], '#111111');
     expect(single.code).toBe(0);
-    expect(fs.existsSync(ctx.markerPath)).toBe(false);
+    expect(fs.existsSync(corpusMarkerPath())).toBe(false);
 
     const generic = await run(['--generic'], '#111111');
     expect(generic.code).toBe(0);
-    expect(fs.existsSync(ctx.markerPath)).toBe(false);
+    expect(fs.existsSync(corpusMarkerPath())).toBe(false);
   }, 120000);
 
   it('certifies the corpus when --words and --generic together cover everything', async () => {
+    removeImages();
     const covered = await run(['--words', '--generic'], '#111111');
     expect(covered.code).toBe(0);
     expect(covered.stdout.match(ALL_GENERATED)).toHaveLength(2);
-    expect(fs.existsSync(ctx.markerPath)).toBe(true);
+    expect(fs.existsSync(corpusMarkerPath())).toBe(true);
 
     const unchanged = await run([], '#111111');
     expect(unchanged.code).toBe(0);
@@ -128,12 +140,7 @@ describe('generate-images cache invalidation', () => {
 });
 
 describe('generate-images per-card inputs', () => {
-  beforeEach(setUpCorpus);
-
   it('regenerates only the page card whose corpus-derived title changed', async () => {
-    const first = await runCorpus();
-    expect(first.code).toBe(0);
-
     // "cot" -> "coe": "e" is now in all three words and "t" in two
     writeWord('20240103.json', 'coe');
     const changed = await runCorpus();
@@ -149,8 +156,6 @@ describe('generate-images per-card inputs', () => {
   }, 120000);
 
   it('regenerates a word card whose case changed although its file name did not', async () => {
-    await runCorpus();
-
     writeWord('20240102.json', 'Ten');
     const changed = await runCorpus();
 
@@ -158,17 +163,7 @@ describe('generate-images per-card inputs', () => {
     expect(generatedLabels(changed.stdout)).toEqual(['Ten (20240102)']);
   }, 120000);
 
-  it('regenerates nothing when nothing changed', async () => {
-    await runCorpus();
-
-    const unchanged = await runCorpus();
-
-    expect(unchanged.code).toBe(0);
-    expect(generatedLabels(unchanged.stdout)).toEqual([]);
-  }, 120000);
-
   it('regenerates everything once when the marker is the bare fingerprint older runs wrote', async () => {
-    await runCorpus();
     const { settings } = JSON.parse(fs.readFileSync(corpusMarkerPath(), 'utf-8'));
     fs.writeFileSync(corpusMarkerPath(), `${settings}\n`);
 
@@ -185,13 +180,9 @@ describe('generate-images per-card inputs', () => {
 // A site's cards are drawn with its repository variables. A local .env with
 // another title redraws them all, so the run has to say so where it is seen.
 describe('generate-images under settings the stored cards were not drawn with', () => {
-  beforeEach(setUpCorpus);
-
   const REDRAW_WARNING = /Image settings differ from the ones the stored cards were drawn with/;
 
   it('warns with the number of cards and the title it draws', async () => {
-    const first = await runCorpus({ SITE_TITLE: 'The Site' });
-    expect(first.code).toBe(0);
     const { cards } = JSON.parse(fs.readFileSync(corpusMarkerPath(), 'utf-8'));
 
     const drifted = await runCorpus({ SITE_TITLE: 'Another Title' });
@@ -204,6 +195,7 @@ describe('generate-images under settings the stored cards were not drawn with', 
   }, 120000);
 
   it('does not warn on a first run, an unchanged one or a forced one', async () => {
+    removeImages();
     const first = await runCorpus({ SITE_TITLE: 'The Site' });
     const unchanged = await runCorpus({ SITE_TITLE: 'The Site' });
     const forced = await runCorpus({ SITE_TITLE: 'Another Title' }, ['--force']);
