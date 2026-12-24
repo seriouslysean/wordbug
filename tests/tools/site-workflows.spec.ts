@@ -161,6 +161,7 @@ const runStep = (
       GIT_CONFIG_GLOBAL: '/dev/null',
       GIT_CONFIG_NOSYSTEM: '1',
       GITHUB_OUTPUT: output,
+      RUNNER_TEMP: ctx.dir,
       ...options.env,
       ...Object.fromEntries(Object.entries(declared).map(([key, value]) => [
         key,
@@ -526,6 +527,26 @@ esac
       expect(result.added.code).toBe(1);
       expect(result.added.output).toContain('::error::Word cannot be empty');
       expect(fs.existsSync(path.join(ctx.dir, 'npm.log'))).toBe(false);
+    });
+
+    // The red line of a failed run named only the word, so a date that was
+    // taken and two inputs in each other's field looked the same. An object
+    // longer than a line is logged over several.
+    it('says why the tool refused a word', async () => {
+      write('bin/npm', `#!/usr/bin/env bash
+echo '> occasional-wotd@1.0.0 tool:add-word'
+echo 'Fetching word data'
+printf '%s\\n' 'Word already exists for this date {' "  date: '20261223'," "  existingWord: 'bulbous'" '}' >&2
+echo 'npm error code 1' >&2
+exit 1
+`);
+      const result = await addWord({ word: 'ebb', date: '20261223' });
+
+      expect(result.added.code).toBe(1);
+      expect(result.outputs.word_added).toBe('0');
+      expect(result.added.output).toContain(
+        "::error::ebb was not added. Word already exists for this date { date: '20261223', existingWord: 'bulbous' }\n",
+      );
     });
 
     it('ends without a commit when nothing changed', async () => {

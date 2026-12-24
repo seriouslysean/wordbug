@@ -191,7 +191,7 @@ else
 
   # A release can change the stored format without rejecting the old one,
   # which the build above then accepts. Reported, never fixed here: the
-  # rewrite is the owner's commit.
+  # rewrite is a commit of its own, made by whoever runs the site.
   NORMALIZE="npm run tool:normalize-word-data"
   echo ""
   echo "> env SOURCE_DIR= $NORMALIZE -- --dry-run"

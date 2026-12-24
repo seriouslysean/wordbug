@@ -1,19 +1,25 @@
 #!/usr/bin/env bash
-# Runs what CI runs; prints one line per step, the full output only for a
-# failing step, and exits nonzero if any step failed. A missing tool fails.
+# Runs what CI runs; prints one line per step with its seconds, the full
+# output only for a failing step, and exits nonzero if any step failed. A
+# missing tool fails. The quick steps all run; from there on a failure starts
+# no further step. In CI each step is a job of its own, so all of them report.
 set -u
 cd "$(git rev-parse --show-toplevel)" || exit 1
 status=0
 step() {
-  local name=$1 out
+  local name=$1 out start=$SECONDS
   shift
   if out=$("$@" 2>&1); then
-    echo "ok   $name"
+    echo "ok   $name ($((SECONDS - start)) s)"
   else
-    echo "FAIL $name"
+    echo "FAIL $name ($((SECONDS - start)) s)"
     echo "$out"
     status=1
   fi
+}
+# A slow step, which only starts when everything before it passed
+slow() {
+  if [[ $status -eq 0 ]]; then step "$@"; else echo "NOT RUN $1"; fi
 }
 if command -v actionlint >/dev/null; then
   step actionlint actionlint
@@ -23,13 +29,13 @@ else
 fi
 step lint npm run lint
 step typecheck npm run typecheck
-step test npm test
+slow test npm test -- --bail=1
 # A site tracks its own words under data/words; the engine tracks none. Set and
 # empty, SOURCE_DIR selects data/words and wins over a .env value, as
 # SENTRY_ENABLED does: this build must not report to Sentry.
 if [[ -n "$(git ls-files -- 'data/words/*.json')" ]]; then
-  step build env SOURCE_DIR= SENTRY_ENABLED=false npm run build
+  slow build env SOURCE_DIR= SENTRY_ENABLED=false npm run build
 fi
-step build-demo env SOURCE_DIR=demo npm run build
-step e2e npm run test:e2e
+slow build-demo env SOURCE_DIR=demo npm run build
+slow e2e npm run test:e2e
 exit $status
