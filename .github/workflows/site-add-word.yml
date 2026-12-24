@@ -213,6 +213,7 @@ jobs:
       - name: Add word
         id: add_word
         working-directory: engine
+        shell: bash # with pipefail, so that tee doesn't hide a failed tool
         env:
           WORD: ${{ inputs.word }}
           DATE: ${{ inputs.date }}
@@ -247,7 +248,7 @@ jobs:
 
           # The first -- ends npm's options and the second ends the tool's, so
           # a word that starts with a dash is still read as the word
-          if npm run tool:add-word -- "${FLAGS[@]}" -- "$WORD" "$DATE"; then
+          if npm run tool:add-word -- "${FLAGS[@]}" -- "$WORD" "$DATE" 2>&1 | tee "$RUNNER_TEMP/add-word.log"; then
             echo "word_added=1" >> "$GITHUB_OUTPUT"
             echo "word=$WORD" >> "$GITHUB_OUTPUT"
 
@@ -255,7 +256,13 @@ jobs:
             # is already current, and is the only run that certifies the cache
             npm run tool:generate-images
           else
-            echo "::error::Failed to add word: $WORD"
+            # The reason is the last thing the tool logged. An object that is
+            # too long for one line goes on over indented ones and a bracket.
+            REASON=$(awk '/^(>|npm )/ || !NF { next }
+              /^[ }\]]/ { reason = reason " " $0; next }
+              { reason = $0 }
+              END { gsub(/ +/, " ", reason); print reason }' "$RUNNER_TEMP/add-word.log")
+            echo "::error::$WORD was not added. $REASON"
             echo "word_added=0" >> "$GITHUB_OUTPUT"
             exit 1
           fi
